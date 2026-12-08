@@ -252,12 +252,12 @@ export const RESTAURANT_NAVIGATION_ITEMS: NavigationItem[] = [
   },
   {
     id: 'invoices',
-    name: 'Billing & Invoices',
+    name: 'Past Bills & GST Invoices',
     href: '/invoices',
     iconName: 'FileText',
-    badge: 'GST',
+    badge: 'History',
     badgeColor: 'blue',
-    description: 'Tax invoices, credit/debit notes & settlement records',
+    description: 'View & print completed restaurant GST invoices',
   },
   {
     id: 'customers',

@@ -33,6 +33,7 @@ import { calculateInvoiceTotals, LineItemInput, GstType } from '@/lib/billing/ca
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { useEntitlements } from '@/hooks/useEntitlements';
+import { useModuleConfig } from '@/hooks/useModuleConfig';
 import { FeatureNotAvailable } from '@/components/shared/FeatureNotAvailable';
 import { GstFetchBox } from '@/components/gst/GstFetchBox';
 
@@ -70,6 +71,13 @@ function InvoiceCreationForm() {
   const { activeBusiness } = useAuth();
   const { toast } = useToast();
   const { canAccessCommercial } = useEntitlements();
+  const moduleConfig = useModuleConfig();
+
+  useEffect(() => {
+    if (moduleConfig.isRestaurant && !isEditMode) {
+      router.replace('/restaurant/pos');
+    }
+  }, [moduleConfig.isRestaurant, isEditMode, router]);
 
   // 1. Invoice Numbering & Date State
   const [estimatedInvoiceNumber, setEstimatedInvoiceNumber] = useState('INV-Loading...');

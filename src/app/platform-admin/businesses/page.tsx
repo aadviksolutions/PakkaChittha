@@ -16,7 +16,9 @@ import {
   ChevronRight,
   Eye,
   FileText,
+  UtensilsCrossed,
 } from 'lucide-react';
+import { ALL_TRADE_TYPES, GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES } from '@/lib/categories/moduleConfig';
 
 interface TenantBusiness {
   id: string;
@@ -54,8 +56,9 @@ export default function PlatformAdminBusinessesPage() {
 
   // Modals
   const [selectedTenant, setSelectedTenant] = useState<TenantBusiness | null>(null);
-  const [modalType, setModalType] = useState<'STATUS' | 'PLAN' | 'EXTEND' | 'VIEW' | null>(null);
+  const [modalType, setModalType] = useState<'STATUS' | 'PLAN' | 'EXTEND' | 'VIEW' | 'CATEGORY' | null>(null);
   const [selectedPlan, setSelectedPlan] = useState('GROWTH_PRO');
+  const [selectedCategory, setSelectedCategory] = useState('Retail & Wholesale');
   const [extensionDays, setExtensionDays] = useState('7');
   const [actionReason, setActionReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -402,6 +405,19 @@ export default function PlatformAdminBusinessesPage() {
                         <button
                           onClick={() => {
                             setSelectedTenant(b);
+                            setSelectedCategory(b.tradeType || 'Retail & Wholesale');
+                            setActionReason('');
+                            setModalType('CATEGORY');
+                          }}
+                          title="Change Business Category (Super Admin)"
+                          className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50"
+                        >
+                          <UtensilsCrossed className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setSelectedTenant(b);
                             setActionReason('');
                             setModalType('STATUS');
                           }}
@@ -642,6 +658,103 @@ export default function PlatformAdminBusinessesPage() {
                 className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 shadow-sm"
               >
                 {submitting ? 'Extending...' : 'Confirm Extension'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CHANGE BUSINESS CATEGORY MODAL (SUPER ADMIN ONLY) */}
+      {modalType === 'CATEGORY' && selectedTenant && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2 font-bold text-slate-900 text-sm">
+                <UtensilsCrossed className="w-4 h-4 text-[#173653]" />
+                <span>Change Business Category</span>
+              </div>
+              <button onClick={() => setModalType(null)} className="p-1 text-slate-400 hover:text-slate-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <p className="text-slate-600">
+                Business: <strong>{selectedTenant.businessName}</strong> ({selectedTenant.ownerEmail})
+              </p>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">New Business Category *</label>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold"
+                >
+                  {selectedCategory && !ALL_TRADE_TYPES.some((t) => t === selectedCategory) && (
+                    <option value={selectedCategory}>{selectedCategory}</option>
+                  )}
+                  <optgroup label="Retail, Trade &amp; Services">
+                    {GENERAL_TRADE_TYPES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Restaurant &amp; Food Business">
+                    {RESTAURANT_SUBCATEGORIES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Audit Reason (e.g. Support Email Request) *</label>
+                <input
+                  value={actionReason}
+                  onChange={(e) => setActionReason(e.target.value)}
+                  placeholder="Requested via support@pakkachittha.in"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setModalType(null)}
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={async () => {
+                  if (!actionReason.trim()) {
+                    toast.error('Please enter an audit reason');
+                    return;
+                  }
+                  try {
+                    setSubmitting(true);
+                    const res = await fetch(`/api/platform-admin/businesses/${selectedTenant.id}`, {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        tradeType: selectedCategory,
+                        reason: actionReason.trim(),
+                      }),
+                    });
+                    const json = await res.json();
+                    if (!res.ok) throw new Error(json.error || 'Failed to update category');
+                    toast.success(`Business category updated to ${selectedCategory}`);
+                    setModalType(null);
+                    fetchBusinesses();
+                  } catch (err: any) {
+                    toast.error(err.message);
+                  } finally {
+                    setSubmitting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer"
+              >
+                {submitting ? 'Updating...' : 'Save Category'}
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@ import { requireSuperAdmin, AuthError } from '@/lib/auth/guards';
 import { recordAdminAudit } from '@/lib/admin/audit';
 import { SubscriptionPlan, SubscriptionStatus } from '@prisma/client';
 import { OFFICIAL_PLANS, normalizePlanKey } from '@/lib/subscription/plans';
+import { isRestaurantTradeType } from '@/lib/categories/moduleConfig';
 
 export async function GET(
   request: NextRequest,
@@ -118,10 +119,55 @@ export async function PATCH(
       }
     }
 
-    const updated = await prisma.subscription.update({
-      where: { id: currentSub.id },
-      data: updateData,
-    });
+    // 4. Super Admin Business Category Change
+    let updatedBusinessCategory: string | null = null;
+    if (body.tradeType && String(body.tradeType).trim()) {
+      const nextTradeType = String(body.tradeType).trim();
+      const nextBizCategory = isRestaurantTradeType(nextTradeType) ? 'RESTAURANT' : 'GENERAL';
+
+      await prisma.business.update({
+        where: { id: business.id },
+        data: {
+          tradeType: nextTradeType,
+          businessCategory: nextBizCategory,
+        },
+      });
+
+      if (nextBizCategory === 'RESTAURANT') {
+        await prisma.restaurantConfig.upsert({
+          where: { businessId: business.id },
+          update: { subcategory: nextTradeType },
+          create: { businessId: business.id, subcategory: nextTradeType },
+        });
+        const existingStation = await prisma.kitchenStation.findFirst({
+          where: { businessId: business.id },
+        });
+        if (!existingStation) {
+          await prisma.kitchenStation.create({
+            data: { businessId: business.id, name: 'Main Kitchen', isDefault: true },
+          });
+        }
+        const existingFloor = await prisma.restaurantFloor.findFirst({
+          where: { businessId: business.id },
+        });
+        if (!existingFloor) {
+          await prisma.restaurantFloor.create({
+            data: { businessId: business.id, name: 'Main Dining', sortOrder: 0 },
+          });
+        }
+      }
+
+      updatedBusinessCategory = nextTradeType;
+      auditActions.push('BUSINESS_CATEGORY_CHANGE');
+    }
+
+    const updated =
+      Object.keys(updateData).length > 0
+        ? await prisma.subscription.update({
+            where: { id: currentSub.id },
+            data: updateData,
+          })
+        : currentSub;
 
     // Record audit log
     for (const action of auditActions) {
@@ -132,6 +178,8 @@ export async function PATCH(
         targetName: business.name,
         reason,
         metadata: {
+          previousTradeType: business.tradeType,
+          newTradeType: updatedBusinessCategory || business.tradeType,
           previousSub: {
             plan: currentSub.plan,
             status: currentSub.status,
@@ -148,7 +196,7 @@ export async function PATCH(
 
     return NextResponse.json({
       success: true,
-      message: `Tenant ${business.name} subscription successfully updated!`,
+      message: `Tenant ${business.name} updated successfully!`,
       subscription: updated,
     });
   } catch (error: any) {

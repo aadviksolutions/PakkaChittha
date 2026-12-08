@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { ModulePageShell } from '@/components/shared/ModulePageShell';
 import {
   Building2,
@@ -22,7 +21,7 @@ import { UpiQrCode } from '@/components/shared/UpiQrCode';
 import { useTranslation } from '@/i18n/context';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
 import { useAuth } from '@/context/AuthContext';
-import { ALL_TRADE_TYPES, GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES, isRestaurantTradeType } from '@/lib/categories/moduleConfig';
+import { isRestaurantTradeType } from '@/lib/categories/moduleConfig';
 
 interface BusinessSettings {
   id: string;
@@ -46,11 +45,9 @@ interface BusinessSettings {
 }
 
 export default function SettingsPage() {
-  const router = useRouter();
   const toast = useToast();
   const { refreshSession } = useAuth();
   const { t } = useTranslation();
-  const [savingCategory, setSavingCategory] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qrInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
@@ -334,33 +331,6 @@ export default function SettingsPage() {
     }
   };
 
-  const handleSaveCategoryOnly = async () => {
-    const selectedType = settings.tradeType || 'Retail & Wholesale';
-    try {
-      setSavingCategory(true);
-      const res = await fetch('/api/settings', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tradeType: selectedType }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to update business category');
-      }
-      await refreshSession();
-      router.refresh();
-      toast.success(
-        isRestaurantTradeType(selectedType)
-          ? `Switched to ${selectedType} — Restaurant POS & Modules activated!`
-          : `Switched to ${selectedType} — Standard PakkaChittha workspace activated!`
-      );
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Error updating business category');
-    } finally {
-      setSavingCategory(false);
-    }
-  };
-
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings.name.trim()) {
@@ -412,15 +382,15 @@ export default function SettingsPage() {
         </div>
       ) : (
         <form onSubmit={handleSave} className="space-y-6">
-          {/* Business Category & Workspace Mode Switcher (All Business Users) */}
+          {/* Business Category & Workspace Mode (Locked after Signup — Super Admin Only) */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#173653]" />
+                <Lock className="w-4 h-4 text-[#173653]" />
                 <div>
                   <h3 className="font-bold text-sm text-slate-900">Business Category &amp; Workspace Mode</h3>
                   <p className="text-[11px] text-slate-500">
-                    Available for all business users. Switch between Standard Trade and Restaurant/Food POS anytime — all past data stays safe.
+                    Locked to the category selected at sign-up. Only Super Admin can update your business category.
                   </p>
                 </div>
               </div>
@@ -435,48 +405,34 @@ export default function SettingsPage() {
               </span>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 text-xs">
-              <select
-                value={settings.tradeType || 'Retail & Wholesale'}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSettings({
-                    ...settings,
-                    tradeType: val,
-                    businessCategory: isRestaurantTradeType(val) ? 'RESTAURANT' : 'GENERAL',
-                  });
-                }}
-                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-900 font-semibold focus:outline-none focus:border-[#173653] focus:bg-white"
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                  Registered Business Category
+                </span>
+                <p className="text-sm font-bold text-[#071D35] mt-0.5">
+                  {settings.tradeType || 'Retail & Wholesale'}
+                </p>
+              </div>
+              <a
+                href={`mailto:support@pakkachittha.in?subject=${encodeURIComponent(
+                  `Business Category Change Request - ${settings.name || 'My Business'}`
+                )}&body=${encodeURIComponent(
+                  `Hello PakkaChittha Support Team,\n\nPlease change my Business Category.\n\nBusiness Name: ${settings.name}\nCurrent Category: ${settings.tradeType || 'Retail & Wholesale'}\nRequested New Category: \nReason: `
+                )}`}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#173653] hover:bg-[#071D35] text-white text-xs font-semibold transition-colors shrink-0"
               >
-                {settings.tradeType &&
-                  !ALL_TRADE_TYPES.some((t) => t === settings.tradeType) && (
-                    <option value={settings.tradeType}>{settings.tradeType}</option>
-                  )}
-                <optgroup label="Retail, Trade &amp; Services (Standard PakkaChittha)">
-                  {GENERAL_TRADE_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label="Restaurant &amp; Food Business (Activates Restaurant POS)">
-                  {RESTAURANT_SUBCATEGORIES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
-
-              <button
-                type="button"
-                onClick={handleSaveCategoryOnly}
-                disabled={savingCategory}
-                className="px-5 py-2.5 rounded-xl bg-[#173653] hover:bg-[#071D35] text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-              >
-                {savingCategory ? 'Updating...' : 'Update Category'}
-              </button>
+                <span>Request Change via Email</span>
+              </a>
             </div>
+
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              To change your business category, please email PakkaChittha Helpdesk at{' '}
+              <a href="mailto:support@pakkachittha.in" className="font-semibold text-[#2878CE] hover:underline">
+                support@pakkachittha.in
+              </a>{' '}
+              from your registered email address. Our Super Admin team will verify and update it for you.
+            </p>
           </div>
 
           {/* Brand Logo & Visual Identity */}
@@ -593,44 +549,6 @@ export default function SettingsPage() {
                   placeholder="e.g. Acme Enterprise Private Limited"
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white"
                 />
-              </div>
-
-              <div>
-                <label className="font-semibold text-slate-700 block mb-1">
-                  Business Category / Industry
-                </label>
-                <select
-                  value={settings.tradeType || 'Retail & Wholesale'}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setSettings({
-                      ...settings,
-                      tradeType: val,
-                      businessCategory: isRestaurantTradeType(val) ? 'RESTAURANT' : 'GENERAL',
-                    });
-                  }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white"
-                >
-                  <optgroup label="Retail, Trade &amp; Services">
-                    {GENERAL_TRADE_TYPES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </optgroup>
-                  <optgroup label="Restaurant &amp; Food Business (Activates Restaurant POS)">
-                    {RESTAURANT_SUBCATEGORIES.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  {isRestaurantTradeType(settings.tradeType)
-                    ? 'Restaurant Mode Active: Tables, Menu, KOT/KDS, Recipes & QR Ordering will be enabled. Existing data is preserved.'
-                    : 'Standard Trade Mode: Standard GST billing, inventory & udhaar workspace. Historical restaurant data (if any) stays preserved.'}
-                </p>
               </div>
 
               <div>

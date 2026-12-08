@@ -26,6 +26,7 @@ import { VoiceEntryModal } from '@/components/voice/VoiceEntryModal';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from '@/i18n/context';
 import { useEntitlements } from '@/hooks/useEntitlements';
+import { useModuleConfig } from '@/hooks/useModuleConfig';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
 
 interface HeaderProps {
@@ -78,6 +79,7 @@ export function Header({
 
   const { user, activeBusiness, logout } = useAuth();
   const { isFreeKhata, canAccessCommercial, isAllowed } = useEntitlements();
+  const moduleConfig = useModuleConfig();
 
   const getMonogram = () => {
     if (!user?.name) return 'U';
@@ -235,14 +237,14 @@ export function Header({
           </div>
         )}
 
-        {/* Quick Create Invoice Primary Action (STRICTLY HIDDEN FOR FREE KHATA USERS, HIDDEN ON MOBILE TO PREVENT OVERLAP) */}
+        {/* Quick Create Invoice Primary Action (Routes to Restaurant POS for Restaurants) */}
         {showNewBill && (
           <Link
-            href="/invoices/new"
+            href={moduleConfig.isRestaurant ? '/restaurant/pos' : '/invoices/new'}
             className="hidden sm:inline-flex items-center gap-1.5 bg-[#102A43] hover:bg-[#071D35] text-white text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
           >
             <PlusCircle className="w-3.5 h-3.5 text-white" />
-            <span>{t('dashboard.newBill')}</span>
+            <span>{moduleConfig.isRestaurant ? 'POS Bill' : t('dashboard.newBill')}</span>
           </Link>
         )}
 
