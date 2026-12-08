@@ -14,9 +14,12 @@ import {
 } from 'lucide-react';
 import { RestaurantGuard } from '@/components/restaurant/RestaurantGuard';
 import { useToast } from '@/context/ToastContext';
+import { useTranslation } from '@/i18n/context';
 
 export default function RestaurantMenuPage() {
   const toast = useToast();
+  const { locale } = useTranslation();
+  const isHi = locale === 'hi';
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [categories, setCategories] = useState<any[]>([]);
   const [items, setItems] = useState<any[]>([]);
@@ -56,7 +59,7 @@ export default function RestaurantMenuPage() {
         setStations(json.stations || []);
       }
     } catch {
-      toast.error('Failed to load menu');
+      toast.error(isHi ? 'मेनू लोड करने में त्रुटि' : 'Failed to load menu');
     } finally {
       setLoading(false);
     }
@@ -104,7 +107,7 @@ export default function RestaurantMenuPage() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || 'Failed to save item');
-      toast.success(editingItem ? 'Menu item updated' : 'Menu item added');
+      toast.success(editingItem ? (isHi ? 'मेनू आइटम अपडेट हुआ' : 'Menu item updated') : (isHi ? 'मेनू आइटम जोड़ा गया' : 'Menu item added'));
       setShowItemModal(false);
       setEditingItem(null);
       loadMenu();
@@ -121,7 +124,7 @@ export default function RestaurantMenuPage() {
       body: JSON.stringify({ entity: 'CATEGORY', name: catName }),
     });
     if (res.ok) {
-      toast.success('Category added');
+      toast.success(isHi ? 'श्रेणी जोड़ी गई' : 'Category added');
       setCatName('');
       setShowCatModal(false);
       loadMenu();
@@ -153,7 +156,7 @@ export default function RestaurantMenuPage() {
     a.download = 'PakkaChittha_Menu_Bulk_Template.csv';
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Menu CSV template downloaded!');
+    toast.success(isHi ? 'मेनू CSV टेम्पलेट डाउनलोड हो गया!' : 'Menu CSV template downloaded!');
   };
 
   const handleBulkCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -185,11 +188,11 @@ export default function RestaurantMenuPage() {
       });
       const json = await res.json();
       if (json.success) {
-        toast.success(`Imported ${json.imported} menu items!`);
+        toast.success(isHi ? `${json.imported} मेनू आइटम आयात किए गए!` : `Imported ${json.imported} menu items!`);
         loadMenu();
       }
     } catch {
-      toast.error('Failed to import menu file');
+      toast.error(isHi ? 'मेनू फ़ाइल आयात करने में त्रुटि' : 'Failed to import menu file');
     } finally {
       e.target.value = '';
     }
@@ -228,8 +231,8 @@ export default function RestaurantMenuPage() {
       <div className="space-y-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-bold text-[#071D35]">Menu Management &amp; Combos</h1>
-            <p className="text-xs text-slate-500">Manage Veg/Non-Veg items, Half/Full variants, Add-ons, GST rates &amp; bulk CSV/Excel import</p>
+            <h1 className="text-lg font-bold text-[#071D35]">{isHi ? 'मेनू प्रबंधन व कॉम्बो' : 'Menu Management & Combos'}</h1>
+            <p className="text-xs text-slate-500">{isHi ? 'वेज/नॉन-वेज आइटम, हाफ/फुल वेरिएंट, ऐड-ऑन, GST दरें और बल्क CSV आयात प्रबंधित करें' : 'Manage Veg/Non-Veg items, Half/Full variants, Add-ons, GST rates & bulk CSV/Excel import'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <input ref={fileInputRef} type="file" accept=".csv" onChange={handleBulkCsvUpload} className="hidden" />
@@ -237,10 +240,10 @@ export default function RestaurantMenuPage() {
               type="button"
               onClick={handleDownloadCsvTemplate}
               className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#173653] hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
-              title="Download sample CSV format for bulk menu upload"
+              title={isHi ? 'बल्क मेनू अपलोड के लिए सैंपल CSV फॉर्मेट डाउनलोड करें' : 'Download sample CSV format for bulk menu upload'}
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Download CSV Format</span>
+              <span>{isHi ? 'CSV फॉर्मेट डाउनलोड' : 'Download CSV Format'}</span>
             </button>
             <button
               type="button"
@@ -248,14 +251,14 @@ export default function RestaurantMenuPage() {
               className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>Bulk Import CSV</span>
+              <span>{isHi ? 'बल्क CSV आयात' : 'Bulk Import CSV'}</span>
             </button>
             <button
               type="button"
               onClick={() => setShowCatModal(true)}
               className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-              + Category
+              {isHi ? '+ श्रेणी' : '+ Category'}
             </button>
             <button
               type="button"
@@ -271,7 +274,7 @@ export default function RestaurantMenuPage() {
               className="px-4 py-2 rounded-xl bg-[#173653] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Dish</span>
+              <span>{isHi ? 'डिश जोड़ें' : 'Add Dish'}</span>
             </button>
           </div>
         </div>
@@ -285,7 +288,7 @@ export default function RestaurantMenuPage() {
               selectedCat === 'ALL' ? 'bg-[#173653] text-white' : 'bg-white border border-slate-200 text-slate-700'
             }`}
           >
-            All ({items.length})
+            {isHi ? 'सभी' : 'All'} ({items.length})
           </button>
           {categories.map((c) => {
             const count = items.filter((i) => i.categoryId === c.id).length;
@@ -341,13 +344,13 @@ export default function RestaurantMenuPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
                 <tr>
-                  <th className="p-3">Dish / Item</th>
-                  <th className="p-3">Category</th>
-                  <th className="p-3">Type</th>
-                  <th className="p-3">Selling Price</th>
-                  <th className="p-3">Cost / GST</th>
-                  <th className="p-3">Availability</th>
-                  <th className="p-3 text-right">Actions</th>
+                  <th className="p-3">{isHi ? 'डिश / आइटम' : 'Dish / Item'}</th>
+                  <th className="p-3">{isHi ? 'श्रेणी' : 'Category'}</th>
+                  <th className="p-3">{isHi ? 'प्रकार' : 'Type'}</th>
+                  <th className="p-3">{isHi ? 'बिक्री मूल्य' : 'Selling Price'}</th>
+                  <th className="p-3">{isHi ? 'लागत / GST' : 'Cost / GST'}</th>
+                  <th className="p-3">{isHi ? 'उपलब्धता' : 'Availability'}</th>
+                  <th className="p-3 text-right">{isHi ? 'कार्रवाई' : 'Actions'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -385,7 +388,7 @@ export default function RestaurantMenuPage() {
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         }`}
                       >
-                        {it.isOutOfStock ? 'Out of Stock' : 'In Stock'}
+                        {it.isOutOfStock ? (isHi ? 'स्टॉक समाप्त' : 'Out of Stock') : (isHi ? 'उपलब्ध' : 'In Stock')}
                       </button>
                     </td>
                     <td className="p-3 text-right space-x-1">
@@ -395,7 +398,7 @@ export default function RestaurantMenuPage() {
                       <button
                         type="button"
                         onClick={async () => {
-                          if (confirm('Delete this dish?')) {
+                          if (confirm(isHi ? 'क्या यह डिश हटाएं?' : 'Delete this dish?')) {
                             await fetch(`/api/restaurant/menu?id=${it.id}`, { method: 'DELETE' });
                             loadMenu();
                           }
@@ -409,7 +412,7 @@ export default function RestaurantMenuPage() {
                 ))}
                 {visibleItems.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-slate-400">No menu items yet.</td>
+                    <td colSpan={7} className="p-8 text-center text-slate-400">{isHi ? 'अभी तक कोई मेनू आइटम नहीं है।' : 'No menu items yet.'}</td>
                   </tr>
                 )}
               </tbody>
@@ -422,60 +425,60 @@ export default function RestaurantMenuPage() {
           <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
             <form onSubmit={handleSaveItem} className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 className="text-sm font-bold text-[#071D35]">{editingItem ? 'Edit Menu Item' : 'Add New Menu Item'}</h3>
+                <h3 className="text-sm font-bold text-[#071D35]">{editingItem ? (isHi ? 'मेनू आइटम संपादित करें' : 'Edit Menu Item') : (isHi ? 'नया मेनू आइटम जोड़ें' : 'Add New Menu Item')}</h3>
                 <button type="button" onClick={() => setShowItemModal(false)} className="text-slate-400 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div className="col-span-2">
-                  <label className="font-semibold text-slate-700 block mb-1">Dish Name *</label>
-                  <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Paneer Butter Masala" className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'डिश का नाम *' : 'Dish Name *'}</label>
+                  <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={isHi ? 'जैसे: पनीर बटर मसाला' : 'e.g. Paneer Butter Masala'} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Category</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'श्रेणी' : 'Category'}</label>
                   <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
-                    <option value="">Uncategorized</option>
+                    <option value="">{isHi ? 'बिना श्रेणी' : 'Uncategorized'}</option>
                     {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Dietary Classification</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'आहार प्रकार' : 'Dietary Classification'}</label>
                   <select value={dietaryType} onChange={(e) => setDietaryType(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
-                    <option value="VEG">Veg</option>
-                    <option value="NON_VEG">Non-Veg</option>
-                    <option value="EGG">Egg</option>
-                    <option value="VEGAN">Vegan</option>
+                    <option value="VEG">{isHi ? 'शाकाहारी (Veg)' : 'Veg'}</option>
+                    <option value="NON_VEG">{isHi ? 'मांसाहारी (Non-Veg)' : 'Non-Veg'}</option>
+                    <option value="EGG">{isHi ? 'अंडा (Egg)' : 'Egg'}</option>
+                    <option value="VEGAN">{isHi ? 'वीगन (Vegan)' : 'Vegan'}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Selling Price (₹) *</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'बिक्री मूल्य (₹) *' : 'Selling Price (₹) *'}</label>
                   <input required type="number" step="0.01" value={sellingPrice} onChange={(e) => setSellingPrice(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Cost Price (₹)</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'लागत मूल्य (₹)' : 'Cost Price (₹)'}</label>
                   <input type="number" step="0.01" value={costPrice} onChange={(e) => setCostPrice(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">GST Rate (%)</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'GST दर (%)' : 'GST Rate (%)'}</label>
                   <input type="number" step="0.5" value={taxRate} onChange={(e) => setTaxRate(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Kitchen Station</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'किचन स्टेशन' : 'Kitchen Station'}</label>
                   <select value={kitchenStationId} onChange={(e) => setKitchenStationId(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
-                    <option value="">Default Kitchen</option>
+                    <option value="">{isHi ? 'डिफ़ॉल्ट किचन' : 'Default Kitchen'}</option>
                     {stations.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </div>
                 <div className="col-span-2">
-                  <label className="font-semibold text-slate-700 block mb-1">Variants (Optional, format: Half:140, Full:240)</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'वेरिएंट (वैकल्पिक, प्रारूप: Half:140, Full:240)' : 'Variants (Optional, format: Half:140, Full:240)'}</label>
                   <input value={variantsText} onChange={(e) => setVariantsText(e.target.value)} placeholder="Half:140, Full:240" className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div className="col-span-2">
-                  <label className="font-semibold text-slate-700 block mb-1">Add-ons / Toppings (Optional, format: Extra Cheese:40, Butter:25)</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'ऐड-ऑन / टॉपिंग (वैकल्पिक, प्रारूप: Extra Cheese:40, Butter:25)' : 'Add-ons / Toppings (Optional, format: Extra Cheese:40, Butter:25)'}</label>
                   <input value={addonsText} onChange={(e) => setAddonsText(e.target.value)} placeholder="Extra Cheese:40, Extra Butter:25" className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
               </div>
               <button type="submit" className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">
-                {editingItem ? 'Update Dish' : 'Save Dish'}
+                {editingItem ? (isHi ? 'डिश अपडेट करें' : 'Update Dish') : (isHi ? 'डिश सहेजें' : 'Save Dish')}
               </button>
             </form>
           </div>
@@ -486,11 +489,11 @@ export default function RestaurantMenuPage() {
           <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
             <form onSubmit={handleSaveCategory} className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 space-y-3 shadow-xl">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#071D35]">Add Menu Category</h3>
+                <h3 className="text-sm font-bold text-[#071D35]">{isHi ? 'मेनू श्रेणी जोड़ें' : 'Add Menu Category'}</h3>
                 <button type="button" onClick={() => setShowCatModal(false)} className="text-slate-400 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
-              <input required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="e.g. Starters, Main Course, Beverages" className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-              <button type="submit" className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">Create Category</button>
+              <input required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder={isHi ? 'जैसे: स्टार्टर, मेन कोर्स, पेय' : 'e.g. Starters, Main Course, Beverages'} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">{isHi ? 'श्रेणी बनाएं' : 'Create Category'}</button>
             </form>
           </div>
         )}

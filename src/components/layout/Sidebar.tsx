@@ -114,7 +114,7 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const { activeBusiness } = useAuth();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const moduleConfig = useModuleConfig();
   const {
     isFreeKhata,
@@ -180,6 +180,18 @@ export function Sidebar({
       case 'acc-audit': return t('accountant.auditTrail');
       case 'acc-settings': return t('accountant.settings');
       case 'acc-staff': return t('nav.staff');
+      case 'restaurant-dashboard': return locale === 'hi' ? 'रेस्टोरेंट डैशबोर्ड' : 'Restaurant Overview';
+      case 'restaurant-pos': return locale === 'hi' ? 'क्विक POS व ऑर्डर' : 'Quick POS & Orders';
+      case 'restaurant-tables': return locale === 'hi' ? 'टेबल व फ्लोर प्लान' : 'Tables & Floor Plan';
+      case 'restaurant-kds': return locale === 'hi' ? 'किचन डिस्प्ले (KDS)' : 'Kitchen Display (KDS)';
+      case 'restaurant-menu': return locale === 'hi' ? 'मेनू व कॉम्बो' : 'Menu & Combos';
+      case 'restaurant-recipes': return locale === 'hi' ? 'रेसिपी व कच्चा माल' : 'Recipes & Raw Stock';
+      case 'restaurant-reservations': return locale === 'hi' ? 'टेबल बुकिंग' : 'Reservations';
+      case 'restaurant-qr': return locale === 'hi' ? 'QR टेबल ऑर्डरिंग' : 'QR Table Ordering';
+      case 'restaurant-reports': return locale === 'hi' ? 'रेस्टोरेंट रिपोर्ट्स' : 'Restaurant Reports';
+      case 'printer-settings': return locale === 'hi' ? 'प्रिंटर सेटिंग्स' : 'Printer Settings';
+      case 'ghar-kharcha-link': return t('nav.gharKharcha');
+      case 'knowledge-hub-link': return locale === 'hi' ? 'ज्ञान केंद्र' : 'Knowledge Hub';
       default: return item.name;
     }
   };

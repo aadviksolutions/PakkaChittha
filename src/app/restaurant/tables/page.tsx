@@ -16,9 +16,12 @@ import {
 } from 'lucide-react';
 import { RestaurantGuard } from '@/components/restaurant/RestaurantGuard';
 import { useToast } from '@/context/ToastContext';
+import { useTranslation } from '@/i18n/context';
 
 export default function RestaurantTablesPage() {
   const toast = useToast();
+  const { locale } = useTranslation();
+  const isHi = locale === 'hi';
   const [floors, setFloors] = useState<any[]>([]);
   const [tables, setTables] = useState<any[]>([]);
   const [selectedFloor, setSelectedFloor] = useState<string>('ALL');
@@ -54,7 +57,7 @@ export default function RestaurantTablesPage() {
         }
       }
     } catch {
-      toast.error('Failed to load tables');
+      toast.error(isHi ? 'टेबल्स लोड करने में त्रुटि' : 'Failed to load tables');
     } finally {
       setLoading(false);
     }
@@ -82,7 +85,7 @@ export default function RestaurantTablesPage() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || 'Failed to save table');
-      toast.success(editingTable ? 'Table updated' : 'Table created');
+      toast.success(editingTable ? (isHi ? 'टेबल अपडेट हुई' : 'Table updated') : (isHi ? 'टेबल बन गई' : 'Table created'));
       setShowTableModal(false);
       setEditingTable(null);
       setTableNumber('');
@@ -103,7 +106,7 @@ export default function RestaurantTablesPage() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || 'Failed to add floor');
-      toast.success('Floor added');
+      toast.success(isHi ? 'फ्लोर जोड़ा गया' : 'Floor added');
       setNewFloorName('');
       setShowFloorModal(false);
       loadTables();
@@ -120,7 +123,7 @@ export default function RestaurantTablesPage() {
         body: JSON.stringify({ id, status }),
       });
       if (res.ok) {
-        toast.success(`Table status set to ${status}`);
+        toast.success(isHi ? `टेबल स्थिति ${status} पर सेट हुई` : `Table status set to ${status}`);
         loadTables();
       }
     } catch {}
@@ -141,7 +144,7 @@ export default function RestaurantTablesPage() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || 'Transfer failed');
-      toast.success('Order transferred to new table');
+      toast.success(isHi ? 'ऑर्डर नई टेबल पर शिफ्ट हो गया' : 'Order transferred to new table');
       setTransferSource(null);
       loadTables();
     } catch (err: any) {
@@ -150,7 +153,7 @@ export default function RestaurantTablesPage() {
   };
 
   const handleDeleteTable = async (id: string) => {
-    if (!confirm('Remove this table?')) return;
+    if (!confirm(isHi ? 'क्या यह टेबल हटाएं?' : 'Remove this table?')) return;
     await fetch(`/api/restaurant/tables?id=${id}`, { method: 'DELETE' });
     loadTables();
   };
@@ -175,8 +178,8 @@ export default function RestaurantTablesPage() {
       <div className="space-y-5">
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-bold text-[#071D35]">Tables &amp; Floor Layout</h1>
-            <p className="text-xs text-slate-500">Manage floors, table statuses, waiter assignments &amp; order transfers</p>
+            <h1 className="text-lg font-bold text-[#071D35]">{isHi ? 'टेबल्स व फ्लोर लेआउट' : 'Tables & Floor Layout'}</h1>
+            <p className="text-xs text-slate-500">{isHi ? 'फ्लोर, टेबल स्थिति, वेटर असाइनमेंट और ऑर्डर ट्रांसफर प्रबंधित करें' : 'Manage floors, table statuses, waiter assignments & order transfers'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -184,7 +187,7 @@ export default function RestaurantTablesPage() {
               onClick={() => setShowFloorModal(true)}
               className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-              + Add Floor
+              {isHi ? '+ फ्लोर जोड़ें' : '+ Add Floor'}
             </button>
             <button
               type="button"
@@ -198,7 +201,7 @@ export default function RestaurantTablesPage() {
               className="px-4 py-2 rounded-xl bg-[#173653] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Table</span>
+              <span>{isHi ? 'टेबल जोड़ें' : 'Add Table'}</span>
             </button>
           </div>
         </div>
@@ -212,7 +215,7 @@ export default function RestaurantTablesPage() {
               selectedFloor === 'ALL' ? 'bg-[#173653] text-white' : 'bg-white border border-slate-200 text-slate-700'
             }`}
           >
-            All Floors ({tables.length})
+            {isHi ? 'सभी फ्लोर' : 'All Floors'} ({tables.length})
           </button>
           {floors.map((f) => (
             <button
@@ -231,7 +234,7 @@ export default function RestaurantTablesPage() {
         {/* Visual Floor Grid */}
         {visibleTables.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-xs text-slate-500">
-            No tables created on this floor yet. Click <strong>+ Add Table</strong> to set up your dining layout.
+            {isHi ? 'इस फ्लोर पर अभी कोई टेबल नहीं है। डाइनिंग लेआउट बनाने के लिए "+ टेबल जोड़ें" पर क्लिक करें।' : <>No tables created on this floor yet. Click <strong>+ Add Table</strong> to set up your dining layout.</>}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -243,7 +246,7 @@ export default function RestaurantTablesPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-base font-bold text-[#071D35]">Table {t.tableNumber}</span>
+                      <span className="text-base font-bold text-[#071D35]">{isHi ? 'टेबल' : 'Table'} {t.tableNumber}</span>
                       <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/80 border border-current">
                         {t.status}
                       </span>
@@ -278,13 +281,13 @@ export default function RestaurantTablesPage() {
 
                 <div className="flex items-center justify-between text-[11px] text-slate-600">
                   <span className="flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5" /> {t.capacity} Seats
+                    <Users className="w-3.5 h-3.5" /> {t.capacity} {isHi ? 'सीटें' : 'Seats'}
                   </span>
-                  <span>{t.floor?.name || 'Main Dining'}</span>
+                  <span>{t.floor?.name || (isHi ? 'मुख्य डाइनिंग' : 'Main Dining')}</span>
                 </div>
 
                 {t.assignedWaiterName && (
-                  <p className="text-[11px] text-slate-700 font-medium">Waiter: {t.assignedWaiterName}</p>
+                  <p className="text-[11px] text-slate-700 font-medium">{isHi ? 'वेटर:' : 'Waiter:'} {t.assignedWaiterName}</p>
                 )}
 
                 {t.activeOrder ? (
@@ -298,7 +301,7 @@ export default function RestaurantTablesPage() {
                         href="/restaurant/pos"
                         className="flex-1 text-center py-1 rounded-lg bg-[#173653] text-white text-[11px] font-semibold"
                       >
-                        Open POS
+                        {isHi ? 'POS खोलें' : 'Open POS'}
                       </Link>
                       <button
                         type="button"
@@ -307,10 +310,10 @@ export default function RestaurantTablesPage() {
                           setTransferTargetTableId('');
                         }}
                         className="px-2 py-1 rounded-lg border border-slate-200 text-slate-700 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
-                        title="Transfer Table"
+                        title={isHi ? 'टेबल बदलें' : 'Transfer Table'}
                       >
                         <ArrowRightLeft className="w-3 h-3" />
-                        <span>Shift</span>
+                        <span>{isHi ? 'शिफ्ट' : 'Shift'}</span>
                       </button>
                     </div>
                   </div>
@@ -321,16 +324,16 @@ export default function RestaurantTablesPage() {
                       onChange={(e) => handleStatusChange(t.id, e.target.value)}
                       className="flex-1 px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700"
                     >
-                      <option value="AVAILABLE">Available</option>
-                      <option value="OCCUPIED">Occupied</option>
-                      <option value="RESERVED">Reserved</option>
-                      <option value="CLEANING">Cleaning</option>
+                      <option value="AVAILABLE">{isHi ? 'खाली (Available)' : 'Available'}</option>
+                      <option value="OCCUPIED">{isHi ? 'व्यस्त (Occupied)' : 'Occupied'}</option>
+                      <option value="RESERVED">{isHi ? 'आरक्षित (Reserved)' : 'Reserved'}</option>
+                      <option value="CLEANING">{isHi ? 'सफाई (Cleaning)' : 'Cleaning'}</option>
                     </select>
                     <Link
                       href="/restaurant/pos"
                       className="px-2.5 py-1.5 rounded-lg bg-[#173653] text-white text-[11px] font-semibold"
                     >
-                      Order
+                      {isHi ? 'ऑर्डर' : 'Order'}
                     </Link>
                   </div>
                 )}
@@ -344,26 +347,26 @@ export default function RestaurantTablesPage() {
           <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
             <form onSubmit={handleSaveTable} className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-3 shadow-xl">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                <h3 className="text-sm font-bold text-[#071D35]">{editingTable ? 'Edit Table' : 'Add New Table'}</h3>
+                <h3 className="text-sm font-bold text-[#071D35]">{editingTable ? (isHi ? 'टेबल संपादित करें' : 'Edit Table') : (isHi ? 'नई टेबल जोड़ें' : 'Add New Table')}</h3>
                 <button type="button" onClick={() => setShowTableModal(false)} className="text-slate-400 cursor-pointer">
                   <X className="w-4 h-4" />
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Table Number *</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'टेबल नंबर *' : 'Table Number *'}</label>
                   <input required value={tableNumber} onChange={(e) => setTableNumber(e.target.value)} placeholder="e.g. T1" className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Seating Capacity</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'सीटिंग क्षमता' : 'Seating Capacity'}</label>
                   <input type="number" min="1" value={capacity} onChange={(e) => setCapacity(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div className="col-span-2">
-                  <label className="font-semibold text-slate-700 block mb-1">Custom Name (Optional)</label>
-                  <input value={tableName} onChange={(e) => setTableName(e.target.value)} placeholder="e.g. Window Booth / Family Corner" className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'कस्टम नाम (वैकल्पिक)' : 'Custom Name (Optional)'}</label>
+                  <input value={tableName} onChange={(e) => setTableName(e.target.value)} placeholder={isHi ? 'जैसे: विंडो बूथ / फैमिली कॉर्नर' : 'e.g. Window Booth / Family Corner'} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Floor / Area</label>
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'फ्लोर / क्षेत्र' : 'Floor / Area'}</label>
                   <select value={floorId} onChange={(e) => setFloorId(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
                     {floors.map((f) => (
                       <option key={f.id} value={f.id}>{f.name}</option>
@@ -371,12 +374,12 @@ export default function RestaurantTablesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="font-semibold text-slate-700 block mb-1">Assigned Waiter</label>
-                  <input value={waiterName} onChange={(e) => setWaiterName(e.target.value)} placeholder="e.g. Raju" className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+                  <label className="font-semibold text-slate-700 block mb-1">{isHi ? 'नियुक्त वेटर' : 'Assigned Waiter'}</label>
+                  <input value={waiterName} onChange={(e) => setWaiterName(e.target.value)} placeholder={isHi ? 'जैसे: राजू' : 'e.g. Raju'} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
                 </div>
               </div>
               <button type="submit" className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">
-                {editingTable ? 'Update Table' : 'Create Table'}
+                {editingTable ? (isHi ? 'टेबल अपडेट करें' : 'Update Table') : (isHi ? 'टेबल बनाएं' : 'Create Table')}
               </button>
             </form>
           </div>
@@ -387,11 +390,11 @@ export default function RestaurantTablesPage() {
           <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
             <form onSubmit={handleSaveFloor} className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 space-y-3 shadow-xl">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#071D35]">Add Floor / Section</h3>
+                <h3 className="text-sm font-bold text-[#071D35]">{isHi ? 'फ्लोर / सेक्शन जोड़ें' : 'Add Floor / Section'}</h3>
                 <button type="button" onClick={() => setShowFloorModal(false)} className="text-slate-400 cursor-pointer"><X className="w-4 h-4" /></button>
               </div>
-              <input required value={newFloorName} onChange={(e) => setNewFloorName(e.target.value)} placeholder="e.g. Rooftop / AC Hall / Garden" className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
-              <button type="submit" className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">Save Floor</button>
+              <input required value={newFloorName} onChange={(e) => setNewFloorName(e.target.value)} placeholder={isHi ? 'जैसे: रूफटॉप / AC हॉल / गार्डन' : 'e.g. Rooftop / AC Hall / Garden'} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              <button type="submit" className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">{isHi ? 'फ्लोर सहेजें' : 'Save Floor'}</button>
             </form>
           </div>
         )}
@@ -400,17 +403,17 @@ export default function RestaurantTablesPage() {
         {transferSource && (
           <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
             <div className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 space-y-3 shadow-xl">
-              <h3 className="text-sm font-bold text-[#071D35]">Transfer Order {transferSource.activeOrder?.orderNumber}</h3>
-              <p className="text-xs text-slate-500">From Table {transferSource.tableNumber} to:</p>
+              <h3 className="text-sm font-bold text-[#071D35]">{isHi ? 'ऑर्डर ट्रांसफर करें' : 'Transfer Order'} {transferSource.activeOrder?.orderNumber}</h3>
+              <p className="text-xs text-slate-500">{isHi ? `टेबल ${transferSource.tableNumber} से:` : `From Table ${transferSource.tableNumber} to:`}</p>
               <select value={transferTargetTableId} onChange={(e) => setTransferTargetTableId(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
-                <option value="">-- Choose Destination Table --</option>
+                <option value="">{isHi ? '-- गंतव्य टेबल चुनें --' : '-- Choose Destination Table --'}</option>
                 {tables.filter((x) => x.id !== transferSource.id && x.status === 'AVAILABLE').map((x) => (
-                  <option key={x.id} value={x.id}>Table {x.tableNumber} ({x.capacity} seats)</option>
+                  <option key={x.id} value={x.id}>{isHi ? 'टेबल' : 'Table'} {x.tableNumber} ({x.capacity} {isHi ? 'सीटें' : 'seats'})</option>
                 ))}
               </select>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setTransferSource(null)} className="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-semibold cursor-pointer">Cancel</button>
-                <button type="button" onClick={handleTransferOrder} className="flex-1 py-2 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">Transfer</button>
+                <button type="button" onClick={() => setTransferSource(null)} className="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-semibold cursor-pointer">{isHi ? 'रद्द करें' : 'Cancel'}</button>
+                <button type="button" onClick={handleTransferOrder} className="flex-1 py-2 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer">{isHi ? 'ट्रांसफर करें' : 'Transfer'}</button>
               </div>
             </div>
           </div>

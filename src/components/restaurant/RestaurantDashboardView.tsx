@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useModuleConfig } from '@/hooks/useModuleConfig';
+import { useTranslation } from '@/i18n/context';
 
 interface DashboardResponse {
   kpis: {
@@ -64,6 +65,8 @@ interface DashboardResponse {
 export function RestaurantDashboardView() {
   const { activeBusiness } = useAuth();
   const moduleConfig = useModuleConfig();
+  const { locale } = useTranslation();
+  const isHi = locale === 'hi';
   const [period, setPeriod] = useState<'today' | 'week' | 'month'>('today');
   const [branchId, setBranchId] = useState<string>('ALL');
   const [data, setData] = useState<DashboardResponse | null>(null);
@@ -104,11 +107,11 @@ export function RestaurantDashboardView() {
               {moduleConfig.subcategory || 'Restaurant'} POS
             </span>
             <span className="text-xs font-medium text-slate-500">
-              • Live Operations &amp; Kitchen Control
+              • {isHi ? 'लाइव संचालन व किचन नियंत्रण' : 'Live Operations & Kitchen Control'}
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-[#071D35] tracking-tight mt-1">
-            {activeBusiness?.name || 'Restaurant'} Dashboard
+            {activeBusiness?.name || (isHi ? 'रेस्टोरेंट' : 'Restaurant')} {isHi ? 'डैशबोर्ड' : 'Dashboard'}
           </h1>
         </div>
 
@@ -120,7 +123,7 @@ export function RestaurantDashboardView() {
               onChange={(e) => setBranchId(e.target.value)}
               className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#173653]"
             >
-              <option value="ALL">All Branches</option>
+              <option value="ALL">{isHi ? 'सभी शाखाएं' : 'All Branches'}</option>
               {activeBusiness.branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
@@ -132,9 +135,9 @@ export function RestaurantDashboardView() {
           {/* Date Period Filter */}
           <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
             {[
-              { id: 'today', label: 'Today' },
-              { id: 'week', label: '7 Days' },
-              { id: 'month', label: 'This Month' },
+              { id: 'today', label: isHi ? 'आज' : 'Today' },
+              { id: 'week', label: isHi ? '7 दिन' : '7 Days' },
+              { id: 'month', label: isHi ? 'इस माह' : 'This Month' },
             ].map((p) => (
               <button
                 key={p.id}
@@ -155,7 +158,7 @@ export function RestaurantDashboardView() {
             type="button"
             onClick={fetchDashboard}
             className="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 cursor-pointer"
-            title="Refresh Dashboard"
+            title={isHi ? 'डैशबोर्ड रिफ्रेश करें' : 'Refresh Dashboard'}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -165,7 +168,7 @@ export function RestaurantDashboardView() {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#008A36] hover:bg-[#006B2B] text-white text-xs font-semibold transition-colors shadow-xs"
           >
             <UtensilsCrossed className="w-4 h-4" />
-            <span>Open Quick POS</span>
+            <span>{isHi ? 'क्विक POS खोलें' : 'Open Quick POS'}</span>
           </Link>
         </div>
       </div>
@@ -174,58 +177,58 @@ export function RestaurantDashboardView() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Sales</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{isHi ? 'कुल बिक्री' : 'Sales'}</span>
             <TrendingUp className="w-4 h-4 text-[#008A36]" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-[#071D35] tabular-nums">
             {formatInr(kpis?.totalSales || 0)}
           </p>
           <p className="text-[11px] text-slate-500">
-            {kpis?.totalOrders || 0} orders ({kpis?.dineInOrders || 0} Dine-in • {kpis?.takeawayOrders || 0} Takeaway • {kpis?.deliveryOrders || 0} Delivery)
+            {kpis?.totalOrders || 0} {isHi ? 'ऑर्डर' : 'orders'} ({kpis?.dineInOrders || 0} {isHi ? 'डाइन-इन' : 'Dine-in'} • {kpis?.takeawayOrders || 0} {isHi ? 'टेकअवे' : 'Takeaway'} • {kpis?.deliveryOrders || 0} {isHi ? 'डिलीवरी' : 'Delivery'})
           </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Tables Status</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{isHi ? 'टेबल स्थिति' : 'Tables Status'}</span>
             <LayoutGrid className="w-4 h-4 text-[#2878CE]" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-[#071D35] tabular-nums">
-            {kpis?.runningTables || 0} Running
+            {kpis?.runningTables || 0} {isHi ? 'चालू' : 'Running'}
           </p>
           <p className="text-[11px] text-slate-500">
-            <span className="text-emerald-700 font-semibold">{kpis?.availableTables || 0} Available</span> •{' '}
-            <span className="text-amber-700 font-semibold">{kpis?.reservedTables || 0} Reserved</span>
+            <span className="text-emerald-700 font-semibold">{kpis?.availableTables || 0} {isHi ? 'खाली' : 'Available'}</span> •{' '}
+            <span className="text-amber-700 font-semibold">{kpis?.reservedTables || 0} {isHi ? 'बुक' : 'Reserved'}</span>
           </p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Kitchen Queue</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{isHi ? 'किचन कतार' : 'Kitchen Queue'}</span>
             <ChefHat className="w-4 h-4 text-[#173653]" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-[#071D35] tabular-nums">
-            {kpis?.pendingKitchenOrders || 0} Pending KOTs
+            {kpis?.pendingKitchenOrders || 0} {isHi ? 'लंबित KOT' : 'Pending KOTs'}
           </p>
           <Link
             href="/restaurant/kds"
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2878CE] hover:underline"
           >
-            <span>Open Kitchen Display</span>
+            <span>{isHi ? 'किचन डिस्प्ले खोलें' : 'Open Kitchen Display'}</span>
             <ArrowUpRight className="w-3 h-3" />
           </Link>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-2xs">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Collections &amp; Profit</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider">{isHi ? 'कलेक्शन व मुनाफा' : 'Collections & Profit'}</span>
             <Wallet className="w-4 h-4 text-[#008A36]" />
           </div>
           <p className="text-xl sm:text-2xl font-bold text-[#008A36] tabular-nums">
             {formatInr(kpis?.totalCollections || 0)}
           </p>
           <p className="text-[11px] text-slate-500">
-            Expenses: {formatInr(kpis?.expenses || 0)} • Est. Profit:{' '}
+            {isHi ? 'खर्च' : 'Expenses'}: {formatInr(kpis?.expenses || 0)} • {isHi ? 'अनुमानित लाभ' : 'Est. Profit'}:{' '}
             <strong className={((kpis?.estimatedProfit || 0) >= 0) ? 'text-emerald-700' : 'text-rose-600'}>
               {formatInr(kpis?.estimatedProfit || 0)}
             </strong>
@@ -236,18 +239,18 @@ export function RestaurantDashboardView() {
       {/* Quick Restaurant Modules Strip */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
-          Restaurant Operations
+          {isHi ? 'रेस्टोरेंट संचालन' : 'Restaurant Operations'}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
           {[
-            { label: 'Quick POS', href: '/restaurant/pos', icon: UtensilsCrossed, color: 'text-[#008A36] bg-emerald-50 border-emerald-200' },
-            { label: 'Tables', href: '/restaurant/tables', icon: LayoutGrid, color: 'text-[#173653] bg-slate-50 border-slate-200' },
-            { label: 'Kitchen KDS', href: '/restaurant/kds', icon: ChefHat, color: 'text-[#2878CE] bg-blue-50 border-blue-200' },
-            { label: 'Menu', href: '/restaurant/menu', icon: BookOpen, color: 'text-[#173653] bg-slate-50 border-slate-200' },
-            { label: 'Recipes', href: '/restaurant/recipes', icon: Package, color: 'text-[#173653] bg-slate-50 border-slate-200' },
-            { label: 'Bookings', href: '/restaurant/reservations', icon: Calendar, color: 'text-[#173653] bg-slate-50 border-slate-200' },
-            { label: 'QR Menu', href: '/restaurant/qr-ordering', icon: QrCode, color: 'text-[#008A36] bg-emerald-50 border-emerald-200' },
-            { label: 'Reports', href: '/restaurant/reports', icon: BarChart3, color: 'text-[#173653] bg-slate-50 border-slate-200' },
+            { label: isHi ? 'क्विक POS' : 'Quick POS', href: '/restaurant/pos', icon: UtensilsCrossed, color: 'text-[#008A36] bg-emerald-50 border-emerald-200' },
+            { label: isHi ? 'टेबल्स' : 'Tables', href: '/restaurant/tables', icon: LayoutGrid, color: 'text-[#173653] bg-slate-50 border-slate-200' },
+            { label: isHi ? 'किचन KDS' : 'Kitchen KDS', href: '/restaurant/kds', icon: ChefHat, color: 'text-[#2878CE] bg-blue-50 border-blue-200' },
+            { label: isHi ? 'मेनू' : 'Menu', href: '/restaurant/menu', icon: BookOpen, color: 'text-[#173653] bg-slate-50 border-slate-200' },
+            { label: isHi ? 'रेसिपी व स्टॉक' : 'Recipes', href: '/restaurant/recipes', icon: Package, color: 'text-[#173653] bg-slate-50 border-slate-200' },
+            { label: isHi ? 'बुकिंग' : 'Bookings', href: '/restaurant/reservations', icon: Calendar, color: 'text-[#173653] bg-slate-50 border-slate-200' },
+            { label: isHi ? 'QR मेनू' : 'QR Menu', href: '/restaurant/qr-ordering', icon: QrCode, color: 'text-[#008A36] bg-emerald-50 border-emerald-200' },
+            { label: isHi ? 'रिपोर्ट्स' : 'Reports', href: '/restaurant/reports', icon: BarChart3, color: 'text-[#173653] bg-slate-50 border-slate-200' },
           ].map((item) => {
             const Icon = item.icon;
             return (
@@ -271,9 +274,9 @@ export function RestaurantDashboardView() {
         {/* Best-Selling Dishes */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h3 className="text-sm font-bold text-[#071D35]">Best-Selling Items</h3>
+            <h3 className="text-sm font-bold text-[#071D35]">{isHi ? 'सर्वाधिक बिकने वाले आइटम' : 'Best-Selling Items'}</h3>
             <Link href="/restaurant/reports" className="text-xs font-semibold text-[#2878CE] hover:underline">
-              Full Report
+              {isHi ? 'पूरी रिपोर्ट' : 'Full Report'}
             </Link>
           </div>
           {data?.bestSellingProducts && data.bestSellingProducts.length > 0 ? (
@@ -282,14 +285,14 @@ export function RestaurantDashboardView() {
                 <div key={idx} className="flex items-center justify-between text-xs py-1.5 border-b border-slate-50 last:border-0">
                   <div>
                     <p className="font-semibold text-slate-800">{item.name}</p>
-                    <p className="text-[11px] text-slate-500">{item.quantity} sold</p>
+                    <p className="text-[11px] text-slate-500">{item.quantity} {isHi ? 'बिके' : 'sold'}</p>
                   </div>
                   <span className="font-bold text-[#071D35] tabular-nums">{formatInr(item.revenue)}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-400 py-6 text-center">No sales recorded in this period yet.</p>
+            <p className="text-xs text-slate-400 py-6 text-center">{isHi ? 'इस अवधि में अभी तक कोई बिक्री नहीं हुई।' : 'No sales recorded in this period yet.'}</p>
           )}
         </div>
 
@@ -298,10 +301,10 @@ export function RestaurantDashboardView() {
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
             <h3 className="text-sm font-bold text-[#071D35] flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 text-rose-600" />
-              <span>Low-Stock Ingredients</span>
+              <span>{isHi ? 'कम स्टॉक सामग्री' : 'Low-Stock Ingredients'}</span>
             </h3>
             <Link href="/restaurant/recipes" className="text-xs font-semibold text-[#2878CE] hover:underline">
-              Manage Stock
+              {isHi ? 'स्टॉक प्रबंधित करें' : 'Manage Stock'}
             </Link>
           </div>
           {data?.lowStockIngredients && data.lowStockIngredients.length > 0 ? (
@@ -311,7 +314,7 @@ export function RestaurantDashboardView() {
                   <div>
                     <p className="font-semibold text-slate-900">{mat.name}</p>
                     <p className="text-[10.5px] text-slate-500">
-                      Alert below: {mat.lowStockDisplay} {mat.displayUnit}
+                      {isHi ? 'अलर्ट सीमा:' : 'Alert below:'} {mat.lowStockDisplay} {mat.displayUnit}
                     </p>
                   </div>
                   <span className="font-bold text-rose-700 tabular-nums">
@@ -321,16 +324,16 @@ export function RestaurantDashboardView() {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-400 py-6 text-center">All raw material stocks are healthy.</p>
+            <p className="text-xs text-slate-400 py-6 text-center">{isHi ? 'सभी कच्चे माल का स्टॉक पर्याप्त है।' : 'All raw material stocks are healthy.'}</p>
           )}
         </div>
 
         {/* Recent Restaurant Orders */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 shadow-2xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-            <h3 className="text-sm font-bold text-[#071D35]">Recent Orders</h3>
+            <h3 className="text-sm font-bold text-[#071D35]">{isHi ? 'हाल के ऑर्डर' : 'Recent Orders'}</h3>
             <Link href="/restaurant/pos" className="text-xs font-semibold text-[#2878CE] hover:underline">
-              POS Screen
+              {isHi ? 'POS स्क्रीन' : 'POS Screen'}
             </Link>
           </div>
           {data?.recentOrders && data.recentOrders.length > 0 ? (
@@ -340,7 +343,7 @@ export function RestaurantDashboardView() {
                   <div>
                     <p className="font-semibold text-slate-800">{ord.orderNumber}</p>
                     <p className="text-[10.5px] text-slate-500">
-                      {ord.orderType} • {ord.itemCount} items • {ord.status}
+                      {ord.orderType} • {ord.itemCount} {isHi ? 'आइटम' : 'items'} • {ord.status}
                     </p>
                   </div>
                   <span className="font-bold text-[#071D35] tabular-nums">{formatInr(ord.total)}</span>
@@ -348,7 +351,7 @@ export function RestaurantDashboardView() {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-400 py-6 text-center">No recent orders yet.</p>
+            <p className="text-xs text-slate-400 py-6 text-center">{isHi ? 'अभी तक कोई हालिया ऑर्डर नहीं है।' : 'No recent orders yet.'}</p>
           )}
         </div>
       </div>

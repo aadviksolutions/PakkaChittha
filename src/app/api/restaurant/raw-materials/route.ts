@@ -267,3 +267,115 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: false, error: 'Failed to process raw material action' }, { status: 400 });
   }
 }
+
+export async function PUT(req: NextRequest) {
+  try {
+    const { business } = await requireRestaurantAccess(undefined, [
+      'BUSINESS_OWNER',
+      'OWNER',
+      'MANAGER',
+      'INVENTORY_MANAGER',
+    ]);
+    const body = await req.json();
+
+    if (!body.id) {
+      return NextResponse.json({ success: false, error: 'Raw material ID is required' }, { status: 400 });
+    }
+
+    const existing = await prisma.rawMaterial.findFirst({
+      where: { id: body.id, businessId: business.id, isActive: true },
+    });
+    if (!existing) {
+      return NextResponse.json({ success: false, error: 'Raw material not found' }, { status: 404 });
+    }
+
+    const factor = Math.max(1, Number(body.conversionFactor ?? existing.conversionFactor) || 1000);
+    const lowAlertBase =
+      body.lowStockAlertDisplay !== undefined
+        ? Math.max(0, Number(body.lowStockAlertDisplay) * factor)
+        : existing.lowStockAlert;
+    const costPerBase =
+      body.costPerDisplayUnit !== undefined
+        ? Math.max(0, Number(body.costPerDisplayUnit)) / factor
+        : existing.costPerBaseUnit;
+
+    const updated = await prisma.rawMaterial.update({
+      where: { id: existing.id },
+      data: {
+        name: body.name ? String(body.name).trim() : existing.name,
+        sku: body.sku !== undefined ? body.sku || null : existing.sku,
+        category: body.category !== undefined ? body.category || 'General' : existing.category,
+        baseUnit: body.baseUnit || existing.baseUnit,
+        displayUnit: body.displayUnit || existing.displayUnit,
+        conversionFactor: factor,
+        lowStockAlert: lowAlertBase,
+        costPerBaseUnit: costPerBase,
+        expiryDate:
+          body.expiryDate !== undefined
+            ? body.expiryDate
+              ? new Date(body.expiryDate)
+              : null
+            : existing.expiryDate,
+        supplierId: body.supplierId !== undefined ? body.supplierId || null : existing.supplierId,
+      },
+    });
+
+    return NextResponse.json({ success: true, material: updated });
+  } catch (error: unknown) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: error.statusCode });
+    }
+    return NextResponse.json({ success: false, error: 'Failed to update raw material' }, { status: 400 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const { business } = await requireRestaurantAccess(undefined, [
+      'BUSINESS_OWNER',
+      'OWNER',
+      'MANAGER',
+      'INVENTORY_MANAGER',
+    ]);
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+    const entity = searchParams.get('entity');
+
+    if (!id) {
+      return NextResponse.json({ success: false, error: 'ID is required' }, { status: 400 });
+    }
+
+    if (entity === 'RECIPE') {
+      await prisma.menuRecipeItem.deleteMany({
+        where: { menuItemId: id, businessId: business.id },
+      });
+      await prisma.menuItem.updateMany({
+        where: { id, businessId: business.id },
+        data: { costPrice: 0 },
+      });
+      return NextResponse.json({ success: true });
+    }
+
+    if (entity === 'RECIPE_ITEM') {
+      await prisma.menuRecipeItem.deleteMany({
+        where: { id, businessId: business.id },
+      });
+      return NextResponse.json({ success: true });
+    }
+
+    await prisma.rawMaterial.updateMany({
+      where: { id, businessId: business.id },
+      data: { isActive: false },
+    });
+    await prisma.menuRecipeItem.deleteMany({
+      where: { rawMaterialId: id, businessId: business.id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: unknown) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ success: false, error: error.message }, { status: error.statusCode });
+    }
+    return NextResponse.json({ success: false, error: 'Failed to remove item' }, { status: 400 });
+  }
+}

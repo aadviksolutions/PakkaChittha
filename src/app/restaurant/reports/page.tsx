@@ -5,9 +5,12 @@ import ExcelJS from 'exceljs';
 import { BarChart3, Download, Printer, RefreshCw } from 'lucide-react';
 import { RestaurantGuard } from '@/components/restaurant/RestaurantGuard';
 import { useToast } from '@/context/ToastContext';
+import { useTranslation } from '@/i18n/context';
 
 export default function RestaurantReportsPage() {
   const toast = useToast();
+  const { locale } = useTranslation();
+  const isHi = locale === 'hi';
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState(() => {
@@ -26,7 +29,7 @@ export default function RestaurantReportsPage() {
       const json = await res.json();
       if (json.success) setData(json);
     } catch {
-      toast.error('Failed to load restaurant reports');
+      toast.error(isHi ? 'रेस्टोरेंट रिपोर्ट लोड करने में त्रुटि' : 'Failed to load restaurant reports');
     } finally {
       setLoading(false);
     }
@@ -68,19 +71,19 @@ export default function RestaurantReportsPage() {
       <div className="space-y-5">
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-lg font-bold text-[#071D35]">Restaurant Reports &amp; Food Costing</h1>
-            <p className="text-xs text-slate-500">Sales, GST, Waiter/Kitchen performance, Menu profitability &amp; Wastage</p>
+            <h1 className="text-lg font-bold text-[#071D35]">{isHi ? 'रेस्टोरेंट रिपोर्ट्स व फूड कॉस्टिंग' : 'Restaurant Reports & Food Costing'}</h1>
+            <p className="text-xs text-slate-500">{isHi ? 'बिक्री, GST, वेटर/किचन प्रदर्शन, मेनू लाभप्रदता और बर्बादी' : 'Sales, GST, Waiter/Kitchen performance, Menu profitability & Wastage'}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 print:hidden">
             <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs" />
             <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs" />
             <button type="button" onClick={handleExportExcel} className="px-3 py-2 rounded-xl bg-[#008A36] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
               <Download className="w-3.5 h-3.5" />
-              <span>Export Excel</span>
+              <span>{isHi ? 'Excel निर्यात' : 'Export Excel'}</span>
             </button>
             <button type="button" onClick={() => window.print()} className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
               <Printer className="w-3.5 h-3.5" />
-              <span>Print / PDF</span>
+              <span>{isHi ? 'प्रिंट / PDF' : 'Print / PDF'}</span>
             </button>
           </div>
         </div>
@@ -88,40 +91,40 @@ export default function RestaurantReportsPage() {
         {/* KPI Summary */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
-            <span className="text-[11px] font-semibold text-slate-500">Total Revenue</span>
+            <span className="text-[11px] font-semibold text-slate-500">{isHi ? 'कुल आय' : 'Total Revenue'}</span>
             <p className="text-xl font-bold text-[#071D35] mt-1 tabular-nums">₹{Math.round(s?.totalRevenue || 0).toLocaleString('en-IN')}</p>
-            <p className="text-[10.5px] text-slate-400">{s?.totalOrders || 0} orders</p>
+            <p className="text-[10.5px] text-slate-400">{s?.totalOrders || 0} {isHi ? 'ऑर्डर' : 'orders'}</p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
-            <span className="text-[11px] font-semibold text-slate-500">GST Collected</span>
+            <span className="text-[11px] font-semibold text-slate-500">{isHi ? 'संग्रहित GST' : 'GST Collected'}</span>
             <p className="text-xl font-bold text-[#2878CE] mt-1 tabular-nums">₹{Math.round(s?.totalTax || 0).toLocaleString('en-IN')}</p>
             <p className="text-[10.5px] text-slate-400">CGST: ₹{Math.round(s?.cgstTotal || 0)} • SGST: ₹{Math.round(s?.sgstTotal || 0)}</p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
-            <span className="text-[11px] font-semibold text-slate-500">Food Cost + Wastage</span>
+            <span className="text-[11px] font-semibold text-slate-500">{isHi ? 'फूड कॉस्ट + बर्बादी' : 'Food Cost + Wastage'}</span>
             <p className="text-xl font-bold text-rose-600 mt-1 tabular-nums">₹{Math.round((s?.totalFoodCost || 0) + (s?.totalWastageCost || 0)).toLocaleString('en-IN')}</p>
-            <p className="text-[10.5px] text-slate-400">Wastage: ₹{Math.round(s?.totalWastageCost || 0)}</p>
+            <p className="text-[10.5px] text-slate-400">{isHi ? 'बर्बादी:' : 'Wastage:'} ₹{Math.round(s?.totalWastageCost || 0)}</p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
-            <span className="text-[11px] font-semibold text-slate-500">Avg Kitchen Prep</span>
-            <p className="text-xl font-bold text-[#173653] mt-1 tabular-nums">{s?.avgKitchenPrepMinutes || 0} min</p>
-            <p className="text-[10.5px] text-slate-400">KOT to Ready time</p>
+            <span className="text-[11px] font-semibold text-slate-500">{isHi ? 'औसत किचन समय' : 'Avg Kitchen Prep'}</span>
+            <p className="text-xl font-bold text-[#173653] mt-1 tabular-nums">{s?.avgKitchenPrepMinutes || 0} {isHi ? 'मिनट' : 'min'}</p>
+            <p className="text-[10.5px] text-slate-400">{isHi ? 'KOT से तैयार होने तक' : 'KOT to Ready time'}</p>
           </div>
           <div className="bg-white p-4 rounded-2xl border border-slate-200">
-            <span className="text-[11px] font-semibold text-slate-500">Est. Net Profit</span>
+            <span className="text-[11px] font-semibold text-slate-500">{isHi ? 'अनुमानित शुद्ध लाभ' : 'Est. Net Profit'}</span>
             <p className="text-xl font-bold text-[#008A36] mt-1 tabular-nums">₹{Math.round(s?.estimatedNetProfit || 0).toLocaleString('en-IN')}</p>
-            <p className="text-[10.5px] text-slate-400">After expenses &amp; food cost</p>
+            <p className="text-[10.5px] text-slate-400">{isHi ? 'खर्च व फूड कॉस्ट के बाद' : 'After expenses & food cost'}</p>
           </div>
         </div>
 
         {/* Report Tabs */}
         <div className="flex flex-wrap gap-2 print:hidden">
           {[
-            { id: 'SALES', label: 'Daily & Payment Sales' },
-            { id: 'ITEMS', label: 'Item & Category Sales' },
-            { id: 'TABLES_WAITERS', label: 'Tables & Waiters' },
-            { id: 'FOOD_COST', label: 'Menu Profitability' },
-            { id: 'WASTAGE', label: 'Wastage Report' },
+            { id: 'SALES', label: isHi ? 'दैनिक व भुगतान बिक्री' : 'Daily & Payment Sales' },
+            { id: 'ITEMS', label: isHi ? 'आइटम व श्रेणी बिक्री' : 'Item & Category Sales' },
+            { id: 'TABLES_WAITERS', label: isHi ? 'टेबल व वेटर' : 'Tables & Waiters' },
+            { id: 'FOOD_COST', label: isHi ? 'मेनू लाभप्रदता' : 'Menu Profitability' },
+            { id: 'WASTAGE', label: isHi ? 'बर्बादी रिपोर्ट' : 'Wastage Report' },
           ].map((t) => (
             <button
               key={t.id}
@@ -140,10 +143,10 @@ export default function RestaurantReportsPage() {
         {tab === 'SALES' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 overflow-hidden">
-              <div className="p-3.5 border-b border-slate-100 font-bold text-xs text-[#071D35]">Daily Sales Breakdown</div>
+              <div className="p-3.5 border-b border-slate-100 font-bold text-xs text-[#071D35]">{isHi ? 'दैनिक बिक्री विवरण' : 'Daily Sales Breakdown'}</div>
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-600">
-                  <tr><th className="p-3">Date</th><th className="p-3">Orders</th><th className="p-3">Tax</th><th className="p-3 text-right">Sales</th></tr>
+                  <tr><th className="p-3">{isHi ? 'तारीख' : 'Date'}</th><th className="p-3">{isHi ? 'ऑर्डर' : 'Orders'}</th><th className="p-3">{isHi ? 'टैक्स' : 'Tax'}</th><th className="p-3 text-right">{isHi ? 'बिक्री' : 'Sales'}</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {(data?.dailySales || []).map((d: any) => (
@@ -153,7 +156,7 @@ export default function RestaurantReportsPage() {
               </table>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
-              <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">Payment Methods</h3>
+              <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">{isHi ? 'भुगतान के तरीके' : 'Payment Methods'}</h3>
               {(data?.paymentBreakdown || []).map((p: any) => (
                 <div key={p.method} className="flex justify-between text-xs py-1">
                   <span className="font-semibold text-slate-700">{p.method} ({p.count})</span>
@@ -168,7 +171,7 @@ export default function RestaurantReportsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr><th className="p-3">Dish Name</th><th className="p-3">Category</th><th className="p-3">Qty</th><th className="p-3">Revenue</th><th className="p-3">Food Cost</th><th className="p-3 text-right">Gross Profit</th></tr>
+                <tr><th className="p-3">{isHi ? 'डिश का नाम' : 'Dish Name'}</th><th className="p-3">{isHi ? 'श्रेणी' : 'Category'}</th><th className="p-3">{isHi ? 'मात्रा' : 'Qty'}</th><th className="p-3">{isHi ? 'आय' : 'Revenue'}</th><th className="p-3">{isHi ? 'फूड कॉस्ट' : 'Food Cost'}</th><th className="p-3 text-right">{isHi ? 'सकल लाभ' : 'Gross Profit'}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {(data?.itemWiseSales || []).map((it: any, idx: number) => (
@@ -182,19 +185,19 @@ export default function RestaurantReportsPage() {
         {tab === 'TABLES_WAITERS' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-              <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">Table-Wise Sales</h3>
+              <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">{isHi ? 'टेबल के अनुसार बिक्री' : 'Table-Wise Sales'}</h3>
               {(data?.tableWiseSales || []).map((t: any) => (
                 <div key={t.tableNumber} className="flex justify-between text-xs py-1 border-b border-slate-50">
-                  <span className="font-semibold">Table {t.tableNumber} ({t.orders} orders)</span>
+                  <span className="font-semibold">{isHi ? 'टेबल' : 'Table'} {t.tableNumber} ({t.orders} {isHi ? 'ऑर्डर' : 'orders'})</span>
                   <span className="font-bold">₹{t.revenue.toLocaleString('en-IN')}</span>
                 </div>
               ))}
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-              <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">Waiter Performance</h3>
+              <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">{isHi ? 'वेटर प्रदर्शन' : 'Waiter Performance'}</h3>
               {(data?.waiterPerformance || []).map((w: any) => (
                 <div key={w.waiterName} className="flex justify-between text-xs py-1 border-b border-slate-50">
-                  <span className="font-semibold">{w.waiterName} ({w.orders} orders)</span>
+                  <span className="font-semibold">{w.waiterName} ({w.orders} {isHi ? 'ऑर्डर' : 'orders'})</span>
                   <span className="font-bold">₹{w.revenue.toLocaleString('en-IN')}</span>
                 </div>
               ))}
@@ -206,7 +209,7 @@ export default function RestaurantReportsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr><th className="p-3">Menu Item</th><th className="p-3">Selling Price</th><th className="p-3">Recipe Cost</th><th className="p-3">Margin (₹)</th><th className="p-3 text-right">Margin %</th></tr>
+                <tr><th className="p-3">{isHi ? 'मेनू आइटम' : 'Menu Item'}</th><th className="p-3">{isHi ? 'बिक्री मूल्य' : 'Selling Price'}</th><th className="p-3">{isHi ? 'रेसिपी लागत' : 'Recipe Cost'}</th><th className="p-3">{isHi ? 'मार्जिन (₹)' : 'Margin (₹)'}</th><th className="p-3 text-right">{isHi ? 'मार्जिन %' : 'Margin %'}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {(data?.menuProfitability || []).map((m: any) => (
@@ -221,7 +224,7 @@ export default function RestaurantReportsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr><th className="p-3">Date</th><th className="p-3">Ingredient</th><th className="p-3">Wasted Qty</th><th className="p-3">Est. Loss</th><th className="p-3">Reason</th></tr>
+                <tr><th className="p-3">{isHi ? 'तारीख' : 'Date'}</th><th className="p-3">{isHi ? 'सामग्री' : 'Ingredient'}</th><th className="p-3">{isHi ? 'बर्बाद मात्रा' : 'Wasted Qty'}</th><th className="p-3">{isHi ? 'अनुमानित नुकसान' : 'Est. Loss'}</th><th className="p-3">{isHi ? 'कारण' : 'Reason'}</th></tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {(data?.wastageReport || []).map((w: any) => (

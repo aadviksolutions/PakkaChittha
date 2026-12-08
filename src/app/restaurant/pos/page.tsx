@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { RestaurantGuard } from '@/components/restaurant/RestaurantGuard';
 import { useToast } from '@/context/ToastContext';
+import { useTranslation } from '@/i18n/context';
 
 interface MenuItem {
   id: string;
@@ -67,6 +68,8 @@ function DietaryDot({ type }: { type: string }) {
 
 export default function RestaurantPosPage() {
   const toast = useToast();
+  const { locale } = useTranslation();
+  const isHi = locale === 'hi';
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [tables, setTables] = useState<any[]>([]);
@@ -121,7 +124,7 @@ export default function RestaurantPosPage() {
       if (oJson.success) setActiveOrders(oJson.orders || []);
       if (cJson.success) setConfig(cJson.config);
     } catch {
-      toast.error('Failed to load POS data');
+      toast.error(isHi ? 'POS डेटा लोड करने में त्रुटि' : 'Failed to load POS data');
     } finally {
       setLoading(false);
     }
@@ -145,7 +148,7 @@ export default function RestaurantPosPage() {
 
   const handleAddItemClick = (item: MenuItem) => {
     if (!item.isAvailable || item.isOutOfStock) {
-      toast.error(`${item.name} is currently out of stock`);
+      toast.error(isHi ? `${item.name} अभी उपलब्ध नहीं है` : `${item.name} is currently out of stock`);
       return;
     }
     const hasVariants = Array.isArray(item.variants) && item.variants.length > 0;
@@ -224,11 +227,11 @@ export default function RestaurantPosPage() {
 
   const handlePlaceOrder = async (sendKot: boolean, openSettleAfter = false) => {
     if (cart.length === 0) {
-      toast.error('Please add items to the order');
+      toast.error(isHi ? 'कृपया ऑर्डर में आइटम जोड़ें' : 'Please add items to the order');
       return;
     }
     if (orderType === 'DINE_IN' && !selectedTableId && !selectedRunningOrder) {
-      toast.error('Please select a table for Dine-in order');
+      toast.error(isHi ? 'डाइन-इन ऑर्डर के लिए कृपया टेबल चुनें' : 'Please select a table for Dine-in order');
       return;
     }
 
@@ -269,8 +272,8 @@ export default function RestaurantPosPage() {
 
       toast.success(
         selectedRunningOrder
-          ? `Added items & KOT sent for ${json.order.orderNumber}`
-          : `Order ${json.order.orderNumber} created${sendKot ? ' & KOT sent to kitchen!' : '!'}`
+          ? (isHi ? `${json.order.orderNumber} में आइटम जुड़े और KOT भेजा गया` : `Added items & KOT sent for ${json.order.orderNumber}`)
+          : (isHi ? `ऑर्डर ${json.order.orderNumber} बना${sendKot ? ' और किचन को KOT भेजा गया!' : '!'}` : `Order ${json.order.orderNumber} created${sendKot ? ' & KOT sent to kitchen!' : '!'}`)
       );
       setCart([]);
       setDiscountAmount('0');
@@ -301,7 +304,7 @@ export default function RestaurantPosPage() {
         }));
 
       if (cleanSplits.length === 0) {
-        toast.error('Please enter payment amount');
+        toast.error(isHi ? 'कृपया भुगतान राशि दर्ज करें' : 'Please enter payment amount');
         return;
       }
 
@@ -319,7 +322,7 @@ export default function RestaurantPosPage() {
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || 'Failed to settle bill');
 
-      toast.success(`Bill settled! Invoice #${json.invoice?.invoiceNumber} generated.`);
+      toast.success(isHi ? `बिल सेटल हुआ! चालान #${json.invoice?.invoiceNumber} बन गया।` : `Bill settled! Invoice #${json.invoice?.invoiceNumber} generated.`);
       setSettlingOrder(null);
       setSelectedRunningOrder(null);
       await loadPosData();
@@ -339,7 +342,7 @@ export default function RestaurantPosPage() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || 'Failed to cancel item');
-      toast.success('Item cancelled & raw material stock restored');
+      toast.success(isHi ? 'आइटम रद्द हुआ और कच्चा माल स्टॉक वापस जुड़ गया' : 'Item cancelled & raw material stock restored');
       setSelectedRunningOrder(json.order);
       loadPosData();
     } catch (err: any) {
@@ -357,8 +360,8 @@ export default function RestaurantPosPage() {
               <UtensilsCrossed className="w-4 h-4 text-emerald-300" />
             </div>
             <div>
-              <h1 className="text-base sm:text-lg font-bold text-[#071D35]">Quick Restaurant POS</h1>
-              <p className="text-[11px] text-slate-500">Dine-In • Takeaway • Delivery • KOT &amp; Billing</p>
+              <h1 className="text-base sm:text-lg font-bold text-[#071D35]">{isHi ? 'क्विक रेस्टोरेंट POS' : 'Quick Restaurant POS'}</h1>
+              <p className="text-[11px] text-slate-500">{isHi ? 'डाइन-इन • टेकअवे • डिलीवरी • KOT और बिलिंग' : 'Dine-In • Takeaway • Delivery • KOT & Billing'}</p>
             </div>
           </div>
 
@@ -367,20 +370,20 @@ export default function RestaurantPosPage() {
               href="/restaurant/tables"
               className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Tables ({tables.filter((t) => t.status === 'OCCUPIED').length} Running)
+              {isHi ? 'टेबल्स' : 'Tables'} ({tables.filter((t) => t.status === 'OCCUPIED').length} {isHi ? 'चालू' : 'Running'})
             </Link>
             <Link
               href="/restaurant/kds"
               className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5"
             >
               <ChefHat className="w-3.5 h-3.5 text-[#2878CE]" />
-              <span>Kitchen Display</span>
+              <span>{isHi ? 'किचन डिस्प्ले' : 'Kitchen Display'}</span>
             </Link>
             <button
               type="button"
               onClick={loadPosData}
               className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
-              title="Refresh"
+              title={isHi ? 'रिफ्रेश' : 'Refresh'}
             >
               <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
@@ -399,7 +402,7 @@ export default function RestaurantPosPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search dish name or short code..."
+                  placeholder={isHi ? 'डिश का नाम या शॉर्ट कोड खोजें...' : 'Search dish name or short code...'}
                   className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:border-[#173653] focus:bg-white"
                 />
               </div>
@@ -414,7 +417,7 @@ export default function RestaurantPosPage() {
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
-                  All Items ({menuItems.length})
+                  {isHi ? 'सभी आइटम' : 'All Items'} ({menuItems.length})
                 </button>
                 {categories.map((cat) => (
                   <button
@@ -436,14 +439,14 @@ export default function RestaurantPosPage() {
             {/* Menu Grid */}
             {filteredMenu.length === 0 ? (
               <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-                <p className="text-sm font-semibold text-slate-700">No menu items found</p>
-                <p className="text-xs text-slate-500">Add dishes in Menu Management to start billing.</p>
+                <p className="text-sm font-semibold text-slate-700">{isHi ? 'कोई मेनू आइटम नहीं मिला' : 'No menu items found'}</p>
+                <p className="text-xs text-slate-500">{isHi ? 'बिलिंग शुरू करने के लिए मेनू प्रबंधन में डिश जोड़ें।' : 'Add dishes in Menu Management to start billing.'}</p>
                 <Link
                   href="/restaurant/menu"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#173653] text-white text-xs font-semibold mt-2"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Add Menu Items</span>
+                  <span>{isHi ? 'मेनू आइटम जोड़ें' : 'Add Menu Items'}</span>
                 </Link>
               </div>
             ) : (
@@ -476,7 +479,7 @@ export default function RestaurantPosPage() {
                           ₹{item.sellingPrice}
                         </span>
                         <span className="text-[10px] font-semibold text-slate-500">
-                          {Array.isArray(item.variants) && item.variants.length > 0 ? 'Variants' : '+ Add'}
+                          {Array.isArray(item.variants) && item.variants.length > 0 ? (isHi ? 'विकल्प' : 'Variants') : (isHi ? '+ जोड़ें' : '+ Add')}
                         </span>
                       </div>
                     </button>
@@ -489,7 +492,7 @@ export default function RestaurantPosPage() {
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Active Running Orders ({activeOrders.length})
+                  {isHi ? 'चालू ऑर्डर' : 'Active Running Orders'} ({activeOrders.length})
                 </h2>
                 {selectedRunningOrder && (
                   <button
@@ -497,13 +500,13 @@ export default function RestaurantPosPage() {
                     onClick={() => setSelectedRunningOrder(null)}
                     className="text-xs font-semibold text-[#2878CE] hover:underline cursor-pointer"
                   >
-                    + Start New Order
+                    {isHi ? '+ नया ऑर्डर शुरू करें' : '+ Start New Order'}
                   </button>
                 )}
               </div>
 
               {activeOrders.length === 0 ? (
-                <p className="text-xs text-slate-400 py-3">No active running orders.</p>
+                <p className="text-xs text-slate-400 py-3">{isHi ? 'अभी कोई चालू ऑर्डर नहीं है।' : 'No active running orders.'}</p>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {activeOrders.map((ord) => (
@@ -536,7 +539,7 @@ export default function RestaurantPosPage() {
                           }}
                           className="flex-1 py-1.5 rounded-lg bg-[#008A36] hover:bg-[#006B2B] text-white text-[11px] font-semibold cursor-pointer"
                         >
-                          Settle / Bill ₹{ord.balanceDue || ord.total}
+                          {isHi ? 'बिल सेटल करें' : 'Settle / Bill'} ₹{ord.balanceDue || ord.total}
                         </button>
                       </div>
                     </div>
@@ -552,14 +555,14 @@ export default function RestaurantPosPage() {
               <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#173653]">
-                    Editing {selectedRunningOrder.orderNumber} {selectedRunningOrder.table ? `(Table ${selectedRunningOrder.table.tableNumber})` : ''}
+                    {isHi ? 'संपादन:' : 'Editing'} {selectedRunningOrder.orderNumber} {selectedRunningOrder.table ? `(${isHi ? 'टेबल' : 'Table'} ${selectedRunningOrder.table.tableNumber})` : ''}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedRunningOrder(null)}
                     className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
                   >
-                    Close
+                    {isHi ? 'बंद करें' : 'Close'}
                   </button>
                 </div>
                 <div className="max-h-44 overflow-y-auto space-y-1.5">
@@ -588,7 +591,7 @@ export default function RestaurantPosPage() {
                     ))}
                 </div>
                 <div className="flex items-center justify-between pt-1 border-t border-blue-200 text-xs font-bold text-[#071D35]">
-                  <span>Running Total: ₹{selectedRunningOrder.total}</span>
+                  <span>{isHi ? 'कुल योग:' : 'Running Total:'} ₹{selectedRunningOrder.total}</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -597,7 +600,7 @@ export default function RestaurantPosPage() {
                     }}
                     className="px-3 py-1 rounded-lg bg-[#008A36] text-white text-xs font-semibold cursor-pointer"
                   >
-                    Bill &amp; Pay
+                    {isHi ? 'बिल व भुगतान' : 'Bill & Pay'}
                   </button>
                 </div>
               </div>
@@ -630,10 +633,10 @@ export default function RestaurantPosPage() {
                         onChange={(e) => setSelectedTableId(e.target.value)}
                         className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800"
                       >
-                        <option value="">-- Select Table --</option>
+                        <option value="">{isHi ? '-- टेबल चुनें --' : '-- Select Table --'}</option>
                         {tables.map((t) => (
                           <option key={t.id} value={t.id}>
-                            Table {t.tableNumber} {t.name ? `(${t.name})` : ''} — {t.status} (Cap: {t.capacity})
+                            {isHi ? 'टेबल' : 'Table'} {t.tableNumber} {t.name ? `(${t.name})` : ''} — {t.status} ({isHi ? 'क्षमता' : 'Cap'}: {t.capacity})
                           </option>
                         ))}
                       </select>
@@ -643,14 +646,14 @@ export default function RestaurantPosPage() {
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Guest Name (Optional)"
+                    placeholder={isHi ? 'ग्राहक का नाम (वैकल्पिक)' : 'Guest Name (Optional)'}
                     className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
                   />
                   <input
                     type="tel"
                     value={customerMobile}
                     onChange={(e) => setCustomerMobile(e.target.value)}
-                    placeholder="Mobile (for WhatsApp)"
+                    placeholder={isHi ? 'मोबाइल (WhatsApp के लिए)' : 'Mobile (for WhatsApp)'}
                     className="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
                   />
                 </div>
@@ -661,7 +664,7 @@ export default function RestaurantPosPage() {
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {cart.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">
-                  Tap dishes on the left to add them to {selectedRunningOrder ? 'this running order' : 'the KOT'}.
+                  {isHi ? 'ऑर्डर में जोड़ने के लिए बाईं ओर से डिश चुनें।' : `Tap dishes on the left to add them to ${selectedRunningOrder ? 'this running order' : 'the KOT'}.`}
                 </div>
               ) : (
                 cart.map((c) => (
@@ -731,11 +734,11 @@ export default function RestaurantPosPage() {
             {cart.length > 0 && (
               <div className="pt-3 border-t border-slate-200 space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-600">
-                  <span>Subtotal</span>
+                  <span>{isHi ? 'उप-योग' : 'Subtotal'}</span>
                   <span className="tabular-nums font-medium">₹{cartSubtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-600">
-                  <span>Discount (₹)</span>
+                  <span>{isHi ? 'छूट (₹)' : 'Discount (₹)'}</span>
                   <input
                     type="number"
                     min="0"
@@ -746,24 +749,24 @@ export default function RestaurantPosPage() {
                 </div>
                 {serviceChargeVal > 0 && (
                   <div className="flex justify-between text-slate-600">
-                    <span>Service Charge ({config?.serviceChargePercent}%)</span>
+                    <span>{isHi ? 'सर्विस चार्ज' : 'Service Charge'} ({config?.serviceChargePercent}%)</span>
                     <span className="tabular-nums">₹{serviceChargeVal.toFixed(2)}</span>
                   </div>
                 )}
                 {packagingVal > 0 && (
                   <div className="flex justify-between text-slate-600">
-                    <span>Packaging Charge</span>
+                    <span>{isHi ? 'पैकेजिंग चार्ज' : 'Packaging Charge'}</span>
                     <span className="tabular-nums">₹{packagingVal.toFixed(2)}</span>
                   </div>
                 )}
                 {config?.enableGst && (
                   <div className="flex justify-between text-slate-600">
-                    <span>GST {config?.isTaxInclusive ? '(Included)' : ''}</span>
+                    <span>{isHi ? 'GST' : 'GST'} {config?.isTaxInclusive ? (isHi ? '(शामिल)' : '(Included)') : ''}</span>
                     <span className="tabular-nums">₹{estimatedTax.toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex justify-between font-bold text-sm text-[#071D35] pt-1.5 border-t border-dashed border-slate-200">
-                  <span>Grand Total</span>
+                  <span>{isHi ? 'कुल राशि' : 'Grand Total'}</span>
                   <span className="text-[#008A36] tabular-nums">₹{cartGrandTotal}</span>
                 </div>
               </div>
@@ -778,7 +781,7 @@ export default function RestaurantPosPage() {
                 className="py-2.5 px-3 rounded-xl bg-[#173653] hover:bg-[#071D35] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <ChefHat className="w-4 h-4" />
-                <span>{selectedRunningOrder ? 'Add & Send KOT' : 'Send KOT'}</span>
+                <span>{selectedRunningOrder ? (isHi ? 'जोड़ें व KOT भेजें' : 'Add & Send KOT') : (isHi ? 'KOT भेजें' : 'Send KOT')}</span>
               </button>
 
               <button
@@ -788,7 +791,7 @@ export default function RestaurantPosPage() {
                 className="py-2.5 px-3 rounded-xl bg-[#008A36] hover:bg-[#006B2B] disabled:opacity-50 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Receipt className="w-4 h-4" />
-                <span>KOT &amp; Settle Bill</span>
+                <span>{isHi ? 'KOT व बिल सेटल करें' : 'KOT & Settle Bill'}</span>
               </button>
             </div>
           </div>
@@ -807,7 +810,7 @@ export default function RestaurantPosPage() {
 
               {Array.isArray(customizingItem.variants) && customizingItem.variants.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-slate-700">Select Portion / Size</p>
+                  <p className="text-xs font-semibold text-slate-700">{isHi ? 'पोर्शन / साइज चुनें' : 'Select Portion / Size'}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {customizingItem.variants.map((v) => (
                       <button
@@ -830,7 +833,7 @@ export default function RestaurantPosPage() {
 
               {Array.isArray(customizingItem.addons) && customizingItem.addons.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-slate-700">Add-ons &amp; Toppings</p>
+                  <p className="text-xs font-semibold text-slate-700">{isHi ? 'ऐड-ऑन और टॉपिंग' : 'Add-ons & Toppings'}</p>
                   <div className="space-y-1.5">
                     {customizingItem.addons.map((a) => {
                       const active = chosenAddons.some((x) => x.name === a.name);
@@ -857,12 +860,12 @@ export default function RestaurantPosPage() {
               )}
 
               <div>
-                <label className="text-xs font-semibold text-slate-700 block mb-1">Special Kitchen Instructions</label>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">{isHi ? 'विशेष किचन निर्देश' : 'Special Kitchen Instructions'}</label>
                 <input
                   type="text"
                   value={itemNote}
                   onChange={(e) => setItemNote(e.target.value)}
-                  placeholder="e.g. Less spicy, no onion..."
+                  placeholder={isHi ? 'जैसे: कम तीखा, बिना प्याज...' : 'e.g. Less spicy, no onion...'}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
                 />
               </div>
@@ -875,7 +878,7 @@ export default function RestaurantPosPage() {
                 }}
                 className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer"
               >
-                Add to Order
+                {isHi ? 'ऑर्डर में जोड़ें' : 'Add to Order'}
               </button>
             </div>
           </div>
@@ -887,8 +890,8 @@ export default function RestaurantPosPage() {
             <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4 shadow-xl">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-[#071D35]">Settle Bill • {settlingOrder.orderNumber}</h3>
-                  <p className="text-xs text-slate-500">Total Payable: ₹{settlingOrder.balanceDue || settlingOrder.total}</p>
+                  <h3 className="text-sm font-bold text-[#071D35]">{isHi ? 'बिल सेटल करें' : 'Settle Bill'} • {settlingOrder.orderNumber}</h3>
+                  <p className="text-xs text-slate-500">{isHi ? 'कुल देय राशि:' : 'Total Payable:'} ₹{settlingOrder.balanceDue || settlingOrder.total}</p>
                 </div>
                 <button type="button" onClick={() => setSettlingOrder(null)} className="text-slate-400 hover:text-slate-700 cursor-pointer">
                   <X className="w-4 h-4" />
@@ -907,10 +910,10 @@ export default function RestaurantPosPage() {
                       }}
                       className="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50"
                     >
-                      <option value="CASH">Cash</option>
+                      <option value="CASH">{isHi ? 'नकद (Cash)' : 'Cash'}</option>
                       <option value="UPI">UPI</option>
-                      <option value="CARD">Card</option>
-                      <option value="BANK_TRANSFER">Bank</option>
+                      <option value="CARD">{isHi ? 'कार्ड (Card)' : 'Card'}</option>
+                      <option value="BANK_TRANSFER">{isHi ? 'बैंक' : 'Bank'}</option>
                     </select>
                     <input
                       type="number"
@@ -940,7 +943,7 @@ export default function RestaurantPosPage() {
                   onClick={() => setPaymentSplits((prev) => [...prev, { method: 'UPI', amount: '', reference: '' }])}
                   className="text-xs font-semibold text-[#2878CE] hover:underline cursor-pointer"
                 >
-                  + Add Split Payment Method
+                  {isHi ? '+ स्प्लिट भुगतान विधि जोड़ें' : '+ Add Split Payment Method'}
                 </button>
               </div>
 
@@ -950,7 +953,7 @@ export default function RestaurantPosPage() {
                   onClick={() => setSettlingOrder(null)}
                   className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer"
                 >
-                  Cancel
+                  {isHi ? 'रद्द करें' : 'Cancel'}
                 </button>
                 <button
                   type="button"
@@ -958,7 +961,7 @@ export default function RestaurantPosPage() {
                   onClick={handleSettleOrder}
                   className="flex-1 py-2.5 rounded-xl bg-[#008A36] hover:bg-[#006B2B] text-white text-xs font-semibold cursor-pointer"
                 >
-                  {submitting ? 'Generating Invoice...' : 'Complete & Generate Bill'}
+                  {submitting ? (isHi ? 'चालान बन रहा है...' : 'Generating Invoice...') : (isHi ? 'पूरा करें व बिल बनाएं' : 'Complete & Generate Bill')}
                 </button>
               </div>
             </div>
