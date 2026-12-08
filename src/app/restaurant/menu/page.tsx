@@ -277,28 +277,62 @@ export default function RestaurantMenuPage() {
         </div>
 
         {/* Category Filter */}
-        <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <button
             type="button"
             onClick={() => setSelectedCat('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
               selectedCat === 'ALL' ? 'bg-[#173653] text-white' : 'bg-white border border-slate-200 text-slate-700'
             }`}
           >
             All ({items.length})
           </button>
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setSelectedCat(c.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
-                selectedCat === c.id ? 'bg-[#173653] text-white' : 'bg-white border border-slate-200 text-slate-700'
-              }`}
-            >
-              {c.name}
-            </button>
-          ))}
+          {categories.map((c) => {
+            const count = items.filter((i) => i.categoryId === c.id).length;
+            const isSelected = selectedCat === c.id;
+            return (
+              <div
+                key={c.id}
+                className={`inline-flex items-center rounded-xl text-xs font-semibold shrink-0 border ${
+                  isSelected
+                    ? 'bg-[#173653] text-white border-[#173653]'
+                    : 'bg-white border-slate-200 text-slate-700'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setSelectedCat(c.id)}
+                  className="px-3 py-1.5 cursor-pointer"
+                >
+                  {c.name} ({count})
+                </button>
+                <button
+                  type="button"
+                  title={`Delete category "${c.name}"`}
+                  onClick={async () => {
+                    if (!confirm(`Delete category "${c.name}"?`)) return;
+                    const res = await fetch(`/api/restaurant/menu?id=${c.id}&entity=CATEGORY`, {
+                      method: 'DELETE',
+                    });
+                    if (res.ok) {
+                      toast.success(`Category "${c.name}" deleted`);
+                      if (selectedCat === c.id) setSelectedCat('ALL');
+                      loadMenu();
+                    } else {
+                      toast.error('Failed to delete category');
+                    }
+                  }}
+                  className={`pr-2 pl-0.5 py-1.5 rounded-r-xl cursor-pointer transition-colors ${
+                    isSelected
+                      ? 'text-slate-300 hover:text-white'
+                      : 'text-slate-400 hover:text-rose-600'
+                  }`}
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            );
+          })}
         </div>
 
         {/* Menu Table */}
