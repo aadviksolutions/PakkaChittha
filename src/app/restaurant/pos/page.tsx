@@ -660,7 +660,7 @@ export default function RestaurantPosPage() {
           </div>
 
           {/* RIGHT: Current Order Ticket / Cart (5 cols) */}
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 space-y-4 sticky top-20 shadow-xs">
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 space-y-4 lg:sticky lg:top-20 shadow-xs">
             {selectedRunningOrder ? (
               <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
                 <div className="flex items-center justify-between">
@@ -717,7 +717,7 @@ export default function RestaurantPosPage() {
             ) : (
               <>
                 {/* Order Type Tabs */}
-                <div className="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl">
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl">
                   {(['DINE_IN', 'TAKEAWAY', 'DELIVERY', 'ONLINE', 'COUNTER'] as const).map((type) => (
                     <button
                       key={type}

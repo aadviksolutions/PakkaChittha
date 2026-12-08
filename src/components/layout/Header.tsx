@@ -5,16 +5,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Menu,
-  Search,
-  Bell,
-  Calendar,
   PlusCircle,
   Shield,
   Building,
   LogOut,
   ChevronDown,
   User,
-  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   ArrowLeft,
   Settings,
   Home,
@@ -44,27 +42,20 @@ export function Header({
 }: HeaderProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { t } = useTranslation();
-  const isPlatformAdmin = pathname.startsWith('/platform-admin');
-  const [showNotifications, setShowNotifications] = useState(false);
+  const { t, locale } = useTranslation();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState('Today');
 
-  const notificationsRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   // Global document click/touch listener for immediate outside dismissal on any mobile or desktop device
   useEffect(() => {
-    if (!showUserMenu && !showNotifications) return;
+    if (!showUserMenu) return;
 
     const handleOutsideInteraction = (e: MouseEvent | TouchEvent) => {
       const target = e.target as Node;
       if (showUserMenu && userMenuRef.current && !userMenuRef.current.contains(target)) {
         setShowUserMenu(false);
-      }
-      if (showNotifications && notificationsRef.current && !notificationsRef.current.contains(target)) {
-        setShowNotifications(false);
       }
     };
 
@@ -75,7 +66,7 @@ export function Header({
       document.removeEventListener('mousedown', handleOutsideInteraction);
       document.removeEventListener('touchstart', handleOutsideInteraction);
     };
-  }, [showUserMenu, showNotifications]);
+  }, [showUserMenu]);
 
   const { user, activeBusiness, logout } = useAuth();
   const { isFreeKhata, canAccessCommercial, isAllowed } = useEntitlements();
@@ -119,39 +110,63 @@ export function Header({
   };
 
   return (
-    <header className="print:hidden sticky top-0 z-[45] h-14 sm:h-16 bg-white border-b border-slate-200/80 px-2 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-4">
-      {/* Left: Mobile Toggle & Business Name with Logo */}
-      <div className="flex items-center gap-1.5 sm:gap-3 flex-1 min-w-0">
+    <header className="print:hidden sticky top-0 z-[45] h-14 sm:h-16 bg-white border-b border-slate-200/80 px-2.5 sm:px-5 flex items-center justify-between gap-2">
+      {/* Left: Sidebar Toggle, Back, Compact Business Title */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="lg:hidden p-1.5 sm:p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0"
+          className="lg:hidden p-1.5 sm:p-2 text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0"
           aria-label="Open sidebar menu"
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {/* Desktop Sidebar Collapse / Re-Open Button */}
+        {onToggleSidebarCollapse && (
+          <button
+            type="button"
+            onClick={onToggleSidebarCollapse}
+            className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+              isSidebarCollapsed
+                ? 'bg-[#173653] text-white border-[#173653] hover:bg-[#071D35]'
+                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+            title={isSidebarCollapsed ? (locale === 'hi' ? 'मेनू खोलें' : 'Open Menu') : (locale === 'hi' ? 'मेनू छुपाएं' : 'Hide Menu')}
+            aria-label={isSidebarCollapsed ? 'Open sidebar menu' : 'Hide sidebar menu'}
+          >
+            {isSidebarCollapsed ? (
+              <>
+                <PanelLeftOpen className="w-4 h-4" />
+                <span>{locale === 'hi' ? 'मेनू खोलें' : 'Menu'}</span>
+              </>
+            ) : (
+              <PanelLeftClose className="w-4 h-4" />
+            )}
+          </button>
+        )}
 
         {/* Back Button to previous screen */}
         {canGoBack && (
           <button
             type="button"
             onClick={handleBackNavigation}
-            className="p-1 sm:p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0 border border-slate-200/70"
-            title="Go back to previous screen"
-            aria-label="Go back to previous screen"
+            className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0 border border-slate-200/70"
+            title="Go back"
+            aria-label="Go back"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
         )}
 
-        {/* Business or Household Branding with Pakka Chittha Logo */}
-        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-lg overflow-hidden bg-white border border-slate-200/90 shadow-2xs flex items-center justify-center p-0.5 shrink-0">
+        {/* Compact Workspace Name (Logo shown on mobile only; desktop sidebar already shows logo) */}
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="lg:hidden h-7 w-7 rounded-lg overflow-hidden bg-white border border-slate-200/90 flex items-center justify-center p-0.5 shrink-0">
             <img src="/pakka-chittha-logo.png" alt="Pakka Chittha" className="h-full w-auto object-contain" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="font-bold text-xs sm:text-sm text-[#173653] truncate block leading-tight max-w-[110px] xs:max-w-[170px] sm:max-w-none">
+              <span className="font-bold text-xs sm:text-sm text-[#173653] truncate block leading-tight max-w-[130px] sm:max-w-[260px]">
                 {isSuperAdmin
                   ? 'Platform Control Center'
                   : isGharKharcha
@@ -160,165 +175,52 @@ export function Header({
                   ? 'Personal Khata'
                   : (activeBusiness?.name || 'Pakka Chittha')}
               </span>
-              <span className={`hidden md:inline-block text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded border shrink-0 ${
-                isSuperAdmin
-                  ? 'bg-purple-50 text-purple-700 border-purple-200'
-                  : isGharKharcha
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : isFreeKhataRoute
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-[#EBF3FA] text-[#1761A0] border-blue-200'
-              }`}>
-                {isSuperAdmin ? 'Super Admin' : isGharKharcha ? 'Free Household' : isFreeKhataRoute ? 'Free Khata' : 'Active'}
-              </span>
+              {activeBusiness?.gstin && !isSuperAdmin && !isGharKharcha && !isFreeKhataRoute && (
+                <span className="hidden xl:inline-block text-[10px] text-slate-400 font-mono truncate">
+                  • {activeBusiness.gstin}
+                </span>
+              )}
             </div>
-            <p className="text-[10px] text-slate-400 font-medium truncate hidden sm:block">
-              {isSuperAdmin
-                ? 'Authoritative SaaS Platform Administration'
-                : isGharKharcha
-                ? 'Har ghar ka pakka hisaab'
-                : isFreeKhataRoute
-                ? 'Har paise ka hisaab, bilkul aasaan.'
-                : (activeBusiness?.gstin ? `GSTIN: ${activeBusiness.gstin}` : 'Smart Financial Billing')}
-            </p>
-          </div>
-        </div>
-
-        {/* Desktop Sidebar Toggle Icon */}
-        {onToggleSidebarCollapse && (
-          <button
-            type="button"
-            onClick={onToggleSidebarCollapse}
-            className="hidden lg:flex p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0 ml-1"
-            title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label="Toggle sidebar"
-          >
-            <PanelLeft className="w-4 h-4" />
-          </button>
-        )}
-
-        {/* Search: Full Bar on sm+ */}
-        <div className="hidden sm:block relative flex-1 min-w-[120px] max-w-xs">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder={isSuperAdmin ? t('common.searchTenantsPlaceholder') : t('common.searchPlaceholder')}
-            className="w-full pl-8 pr-10 py-1.5 text-xs bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#071F38] focus:border-[#071F38] transition-all cursor-pointer"
-            onClick={() => {
-              if (isFreeKhataRoute || isFreeKhata) {
-                router.push('/free-khata/contacts');
-              } else {
-                router.push(isSuperAdmin ? '/platform-admin/users' : '/customers');
-              }
-            }}
-          />
-          <div className="hidden md:flex absolute right-2.5 top-1/2 -translate-y-1/2 items-center text-[10px] font-mono text-slate-400 bg-white border border-slate-200 px-1 py-0.2 rounded">
-            <span>⌘K</span>
           </div>
         </div>
       </div>
 
-      {/* Right: Actions, Notifications, User */}
-      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-        {/* Date Filter selector (Only for business workspace users on lg screens) */}
-        {!isSuperAdmin && !isGharKharcha && !isFreeKhataRoute && (
-          <div className="hidden lg:flex items-center gap-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            <select
-              value={selectedPeriod}
-              onChange={(e) => setSelectedPeriod(e.target.value)}
-              className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
-            >
-              <option value="Today">Today</option>
-              <option value="Week">This Week</option>
-              <option value="Month">This Month</option>
-              <option value="Quarter">This Quarter</option>
-            </select>
-          </div>
-        )}
-
-        {/* Quick Create Invoice Primary Action (Routes to Restaurant POS for Restaurants) */}
+      {/* Right: Essential Global Controls Only */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Quick POS / New Bill CTA */}
         {showNewBill && (
           <Link
             href={moduleConfig.isRestaurant ? '/restaurant/pos' : '/invoices/new'}
-            className="hidden sm:inline-flex items-center gap-1.5 bg-[#102A43] hover:bg-[#071D35] text-white text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 bg-[#102A43] hover:bg-[#071D35] text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
           >
             <PlusCircle className="w-3.5 h-3.5 text-white" />
-            <span>{moduleConfig.isRestaurant ? 'POS Bill' : t('dashboard.newBill')}</span>
+            <span>{moduleConfig.isRestaurant ? (locale === 'hi' ? 'POS बिल' : 'POS Bill') : t('dashboard.newBill')}</span>
           </Link>
         )}
 
-        {/* Smart Voice Entry Action Button */}
+        {/* Smart Voice Entry */}
         {!isSuperAdmin && (
           <button
             type="button"
             onClick={() => setVoiceModalOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#EBF3FA] hover:bg-[#DDE9F5] text-[#1761A0] border border-blue-200/80 text-xs font-bold transition-all shadow-2xs hover:scale-102 active:scale-95 cursor-pointer shrink-0"
-            title="Smart Voice Entry"
-            aria-label="Smart Voice Entry"
+            className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-[#EBF3FA] hover:bg-[#DDE9F5] text-[#1761A0] border border-blue-200/80 text-xs font-bold transition-all cursor-pointer shrink-0"
+            title={locale === 'hi' ? 'वॉइस एंट्री' : 'Voice Entry'}
+            aria-label="Voice Entry"
           >
-            <Mic className="w-3.5 h-3.5 text-[#1761A0] animate-pulse" />
-            <span className="hidden xs:inline sm:inline">Smart Voice Entry</span>
+            <Mic className="w-3.5 h-3.5 text-[#1761A0]" />
+            <span className="hidden md:inline">{locale === 'hi' ? 'वॉइस' : 'Voice'}</span>
           </button>
         )}
 
-        {/* Global Multi-Language Selector (Compact on mobile) */}
+        {/* Global Multi-Language Selector */}
         <LanguageSelector variant="header" />
 
-        {/* Notifications Popover with Outside Click/Touch Dismissal */}
-        <div ref={notificationsRef} className="relative">
-          <button
-            type="button"
-            onClick={() => {
-              setShowNotifications(!showNotifications);
-              setShowUserMenu(false);
-            }}
-            className="p-1.5 sm:p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors relative cursor-pointer"
-            aria-label="View notifications"
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-1.5 h-1.5 rounded-full bg-[#E53935] ring-2 ring-white" />
-          </button>
-
-          {showNotifications && (
-            <div className="absolute right-0 top-full mt-2 w-72 sm:w-80 bg-white rounded-xl shadow-lg border border-slate-200 p-3 text-xs z-[70] animate-in fade-in slide-in-from-top-1">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100 mb-2">
-                <span className="font-semibold text-slate-900">{t('common.notifications')}</span>
-                <span className="text-[10px] text-[#1761A0] bg-[#EBF3FA] px-1.5 py-0.5 rounded font-bold">
-                  2 Pending
-                </span>
-              </div>
-              <div className="space-y-2">
-                <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
-                  <p className="font-semibold text-slate-800 text-[11px]">
-                    Payment Reminder
-                  </p>
-                  <p className="text-slate-500 text-[10px] mt-0.5">
-                    Check your pending payment reminders and collections.
-                  </p>
-                </div>
-                <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
-                  <p className="font-semibold text-slate-800 text-[11px]">
-                    GST Return Filing Notice
-                  </p>
-                  <p className="text-slate-500 text-[10px] mt-0.5">
-                    GSTR-1 return filing window closes on the 11th of this month.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* User Account Menu with Outside Click/Touch Dismissal */}
+        {/* User Account Menu */}
         <div ref={userMenuRef} className="relative">
           <button
             type="button"
-            onClick={() => {
-              setShowUserMenu(!showUserMenu);
-              setShowNotifications(false);
-            }}
-            className="flex items-center gap-1.5 sm:gap-2 p-1 pl-1 sm:pl-1.5 pr-1.5 sm:pr-2 rounded-lg hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all cursor-pointer"
+            onClick={() => setShowUserMenu(!showUserMenu)}
+            className="flex items-center gap-1.5 p-1 pr-1.5 rounded-lg hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all cursor-pointer"
             aria-label="User account menu"
           >
             <div className={`w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg text-white flex items-center justify-center font-bold text-xs shadow-2xs ${

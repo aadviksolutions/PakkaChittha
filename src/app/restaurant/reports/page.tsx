@@ -144,41 +144,57 @@ export default function RestaurantReportsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 overflow-hidden">
               <div className="p-3.5 border-b border-slate-100 font-bold text-xs text-[#071D35]">{isHi ? 'दैनिक बिक्री विवरण' : 'Daily Sales Breakdown'}</div>
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600">
-                  <tr><th className="p-3">{isHi ? 'तारीख' : 'Date'}</th><th className="p-3">{isHi ? 'ऑर्डर' : 'Orders'}</th><th className="p-3">{isHi ? 'टैक्स' : 'Tax'}</th><th className="p-3 text-right">{isHi ? 'बिक्री' : 'Sales'}</th></tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {(data?.dailySales || []).map((d: any) => (
-                    <tr key={d.date}><td className="p-3">{d.date}</td><td className="p-3">{d.orders}</td><td className="p-3">₹{d.tax.toFixed(2)}</td><td className="p-3 text-right font-bold">₹{d.sales.toLocaleString('en-IN')}</td></tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs min-w-[420px]">
+                  <thead className="bg-slate-50 text-slate-600">
+                    <tr><th className="p-3">{isHi ? 'तारीख' : 'Date'}</th><th className="p-3">{isHi ? 'ऑर्डर' : 'Orders'}</th><th className="p-3">{isHi ? 'टैक्स' : 'Tax'}</th><th className="p-3 text-right">{isHi ? 'बिक्री' : 'Sales'}</th></tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {(data?.dailySales || []).length === 0 ? (
+                      <tr><td colSpan={4} className="p-6 text-center text-slate-400">{isHi ? 'इस अवधि में कोई बिक्री डेटा नहीं है।' : 'No sales recorded in this date range.'}</td></tr>
+                    ) : (
+                      (data?.dailySales || []).map((d: any) => (
+                        <tr key={d.date}><td className="p-3">{d.date}</td><td className="p-3">{d.orders}</td><td className="p-3">₹{d.tax.toFixed(2)}</td><td className="p-3 text-right font-bold">₹{d.sales.toLocaleString('en-IN')}</td></tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
               <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">{isHi ? 'भुगतान के तरीके' : 'Payment Methods'}</h3>
-              {(data?.paymentBreakdown || []).map((p: any) => (
-                <div key={p.method} className="flex justify-between text-xs py-1">
-                  <span className="font-semibold text-slate-700">{p.method} ({p.count})</span>
-                  <span className="font-bold text-[#008A36]">₹{p.amount.toLocaleString('en-IN')}</span>
-                </div>
-              ))}
+              {(data?.paymentBreakdown || []).length === 0 ? (
+                <p className="text-xs text-slate-400 py-4 text-center">{isHi ? 'कोई भुगतान डेटा नहीं।' : 'No payments recorded yet.'}</p>
+              ) : (
+                (data?.paymentBreakdown || []).map((p: any) => (
+                  <div key={p.method} className="flex justify-between text-xs py-1">
+                    <span className="font-semibold text-slate-700">{p.method} ({p.count})</span>
+                    <span className="font-bold text-[#008A36]">₹{p.amount.toLocaleString('en-IN')}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}
 
         {tab === 'ITEMS' && (
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr><th className="p-3">{isHi ? 'डिश का नाम' : 'Dish Name'}</th><th className="p-3">{isHi ? 'श्रेणी' : 'Category'}</th><th className="p-3">{isHi ? 'मात्रा' : 'Qty'}</th><th className="p-3">{isHi ? 'आय' : 'Revenue'}</th><th className="p-3">{isHi ? 'फूड कॉस्ट' : 'Food Cost'}</th><th className="p-3 text-right">{isHi ? 'सकल लाभ' : 'Gross Profit'}</th></tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(data?.itemWiseSales || []).map((it: any, idx: number) => (
-                  <tr key={idx}><td className="p-3 font-bold">{it.name}</td><td className="p-3 text-slate-500">{it.category}</td><td className="p-3">{it.qty}</td><td className="p-3 font-semibold">₹{it.revenue}</td><td className="p-3 text-rose-600">₹{it.foodCost.toFixed(2)}</td><td className="p-3 text-right font-bold text-emerald-700">₹{it.profit.toFixed(2)}</td></tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[540px]">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr><th className="p-3">{isHi ? 'डिश का नाम' : 'Dish Name'}</th><th className="p-3">{isHi ? 'श्रेणी' : 'Category'}</th><th className="p-3">{isHi ? 'मात्रा' : 'Qty'}</th><th className="p-3">{isHi ? 'आय' : 'Revenue'}</th><th className="p-3">{isHi ? 'फूड कॉस्ट' : 'Food Cost'}</th><th className="p-3 text-right">{isHi ? 'सकल लाभ' : 'Gross Profit'}</th></tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(data?.itemWiseSales || []).length === 0 ? (
+                    <tr><td colSpan={6} className="p-6 text-center text-slate-400">{isHi ? 'कोई आइटम बिक्री डेटा नहीं।' : 'No item sales found for this period.'}</td></tr>
+                  ) : (
+                    (data?.itemWiseSales || []).map((it: any, idx: number) => (
+                      <tr key={idx}><td className="p-3 font-bold">{it.name}</td><td className="p-3 text-slate-500">{it.category}</td><td className="p-3">{it.qty}</td><td className="p-3 font-semibold">₹{it.revenue}</td><td className="p-3 text-rose-600">₹{it.foodCost.toFixed(2)}</td><td className="p-3 text-right font-bold text-emerald-700">₹{it.profit.toFixed(2)}</td></tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
@@ -186,52 +202,72 @@ export default function RestaurantReportsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
               <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">{isHi ? 'टेबल के अनुसार बिक्री' : 'Table-Wise Sales'}</h3>
-              {(data?.tableWiseSales || []).map((t: any) => (
-                <div key={t.tableNumber} className="flex justify-between text-xs py-1 border-b border-slate-50">
-                  <span className="font-semibold">{isHi ? 'टेबल' : 'Table'} {t.tableNumber} ({t.orders} {isHi ? 'ऑर्डर' : 'orders'})</span>
-                  <span className="font-bold">₹{t.revenue.toLocaleString('en-IN')}</span>
-                </div>
-              ))}
+              {(data?.tableWiseSales || []).length === 0 ? (
+                <p className="text-xs text-slate-400 py-4 text-center">{isHi ? 'कोई टेबल बिक्री नहीं।' : 'No table-wise sales yet.'}</p>
+              ) : (
+                (data?.tableWiseSales || []).map((t: any) => (
+                  <div key={t.tableNumber} className="flex justify-between text-xs py-1 border-b border-slate-50">
+                    <span className="font-semibold">{isHi ? 'टेबल' : 'Table'} {t.tableNumber} ({t.orders} {isHi ? 'ऑर्डर' : 'orders'})</span>
+                    <span className="font-bold">₹{t.revenue.toLocaleString('en-IN')}</span>
+                  </div>
+                ))
+              )}
             </div>
             <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
               <h3 className="font-bold text-xs text-[#071D35] border-b border-slate-100 pb-2">{isHi ? 'वेटर प्रदर्शन' : 'Waiter Performance'}</h3>
-              {(data?.waiterPerformance || []).map((w: any) => (
-                <div key={w.waiterName} className="flex justify-between text-xs py-1 border-b border-slate-50">
-                  <span className="font-semibold">{w.waiterName} ({w.orders} {isHi ? 'ऑर्डर' : 'orders'})</span>
-                  <span className="font-bold">₹{w.revenue.toLocaleString('en-IN')}</span>
-                </div>
-              ))}
+              {(data?.waiterPerformance || []).length === 0 ? (
+                <p className="text-xs text-slate-400 py-4 text-center">{isHi ? 'कोई वेटर डेटा नहीं।' : 'No waiter performance data yet.'}</p>
+              ) : (
+                (data?.waiterPerformance || []).map((w: any) => (
+                  <div key={w.waiterName} className="flex justify-between text-xs py-1 border-b border-slate-50">
+                    <span className="font-semibold">{w.waiterName} ({w.orders} {isHi ? 'ऑर्डर' : 'orders'})</span>
+                    <span className="font-bold">₹{w.revenue.toLocaleString('en-IN')}</span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         )}
 
         {tab === 'FOOD_COST' && (
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr><th className="p-3">{isHi ? 'मेनू आइटम' : 'Menu Item'}</th><th className="p-3">{isHi ? 'बिक्री मूल्य' : 'Selling Price'}</th><th className="p-3">{isHi ? 'रेसिपी लागत' : 'Recipe Cost'}</th><th className="p-3">{isHi ? 'मार्जिन (₹)' : 'Margin (₹)'}</th><th className="p-3 text-right">{isHi ? 'मार्जिन %' : 'Margin %'}</th></tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(data?.menuProfitability || []).map((m: any) => (
-                  <tr key={m.id}><td className="p-3 font-bold">{m.name}</td><td className="p-3">₹{m.sellingPrice}</td><td className="p-3">₹{m.costPrice}</td><td className="p-3 font-semibold text-emerald-700">₹{m.margin.toFixed(2)}</td><td className="p-3 text-right font-bold">{m.marginPercent}%</td></tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[520px]">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr><th className="p-3">{isHi ? 'मेनू आइटम' : 'Menu Item'}</th><th className="p-3">{isHi ? 'बिक्री मूल्य' : 'Selling Price'}</th><th className="p-3">{isHi ? 'रेसिपी लागत' : 'Recipe Cost'}</th><th className="p-3">{isHi ? 'मार्जिन (₹)' : 'Margin (₹)'}</th><th className="p-3 text-right">{isHi ? 'मार्जिन %' : 'Margin %'}</th></tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(data?.menuProfitability || []).length === 0 ? (
+                    <tr><td colSpan={5} className="p-6 text-center text-slate-400">{isHi ? 'कोई मेनू लागत डेटा नहीं।' : 'No menu items found.'}</td></tr>
+                  ) : (
+                    (data?.menuProfitability || []).map((m: any) => (
+                      <tr key={m.id}><td className="p-3 font-bold">{m.name}</td><td className="p-3">₹{m.sellingPrice}</td><td className="p-3">₹{m.costPrice}</td><td className="p-3 font-semibold text-emerald-700">₹{m.margin.toFixed(2)}</td><td className="p-3 text-right font-bold">{m.marginPercent}%</td></tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 
         {tab === 'WASTAGE' && (
           <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr><th className="p-3">{isHi ? 'तारीख' : 'Date'}</th><th className="p-3">{isHi ? 'सामग्री' : 'Ingredient'}</th><th className="p-3">{isHi ? 'बर्बाद मात्रा' : 'Wasted Qty'}</th><th className="p-3">{isHi ? 'अनुमानित नुकसान' : 'Est. Loss'}</th><th className="p-3">{isHi ? 'कारण' : 'Reason'}</th></tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(data?.wastageReport || []).map((w: any) => (
-                  <tr key={w.id}><td className="p-3">{new Date(w.createdAt).toLocaleDateString('en-IN')}</td><td className="p-3 font-bold">{w.materialName}</td><td className="p-3">{w.displayQty} {w.displayUnit}</td><td className="p-3 text-rose-600 font-bold">₹{w.estimatedCost}</td><td className="p-3">{w.reason}</td></tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs min-w-[520px]">
+                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr><th className="p-3">{isHi ? 'तारीख' : 'Date'}</th><th className="p-3">{isHi ? 'सामग्री' : 'Ingredient'}</th><th className="p-3">{isHi ? 'बर्बाद मात्रा' : 'Wasted Qty'}</th><th className="p-3">{isHi ? 'अनुमानित नुकसान' : 'Est. Loss'}</th><th className="p-3">{isHi ? 'कारण' : 'Reason'}</th></tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(data?.wastageReport || []).length === 0 ? (
+                    <tr><td colSpan={5} className="p-6 text-center text-slate-400">{isHi ? 'कोई बर्बादी प्रविष्टि नहीं।' : 'No wastage entries recorded.'}</td></tr>
+                  ) : (
+                    (data?.wastageReport || []).map((w: any) => (
+                      <tr key={w.id}><td className="p-3">{new Date(w.createdAt).toLocaleDateString('en-IN')}</td><td className="p-3 font-bold">{w.materialName}</td><td className="p-3">{w.displayQty} {w.displayUnit}</td><td className="p-3 text-rose-600 font-bold">₹{w.estimatedCost}</td><td className="p-3">{w.reason}</td></tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

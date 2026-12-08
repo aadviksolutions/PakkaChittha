@@ -344,18 +344,20 @@ export function Sidebar({
           } ${isCollapsed ? 'lg:w-20' : 'lg:w-64 w-[85vw] max-w-[300px]'}`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[#102A43] bg-[#071D35] shrink-0">
+        <div className={`h-16 flex items-center border-b border-[#102A43] bg-[#071D35] shrink-0 ${
+          isCollapsed ? 'px-2 justify-center gap-1' : 'px-4 justify-between'
+        }`}>
           <Link
             href={isSuperAdmin ? '/platform-admin' : '/'}
             onClick={onCloseMobile}
             className="flex items-center gap-2.5 min-w-0 group"
           >
             {/* Pakka Chittha Official Logo */}
-            <div className="h-9 w-auto rounded-lg overflow-hidden bg-white p-0.5 flex items-center justify-center shrink-0 shadow-xs">
+            <div className={`${isCollapsed ? 'h-8 w-8' : 'h-9 w-auto'} rounded-lg overflow-hidden bg-white p-0.5 flex items-center justify-center shrink-0 shadow-xs`}>
               <img
                 src="/pakka-chittha-logo.png"
                 alt="Pakka Chittha"
-                className="h-8 w-auto object-contain"
+                className="h-full w-auto object-contain"
               />
             </div>
             {!isCollapsed && (
@@ -372,13 +374,17 @@ export function Sidebar({
             )}
           </Link>
 
-          {/* Desktop Collapse Toggle */}
-          <div className="flex items-center gap-1">
+          {/* Desktop Collapse / Expand Toggle */}
+          <div className="flex items-center gap-1 shrink-0">
             {onToggleCollapse && (
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="hidden lg:flex p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
+                className={`hidden lg:flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
+                  isCollapsed
+                    ? 'bg-white/15 text-white hover:bg-white/25'
+                    : 'text-slate-400 hover:text-white hover:bg-white/10'
+                }`}
                 aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
                 title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               >
