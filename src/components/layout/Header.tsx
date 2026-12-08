@@ -21,6 +21,10 @@ import {
   Mic,
   Palette,
   Check,
+  Download,
+  Crown,
+  X,
+  Monitor,
 } from 'lucide-react';
 import { VoiceEntryModal } from '@/components/voice/VoiceEntryModal';
 import { useAuth } from '@/context/AuthContext';
@@ -48,8 +52,38 @@ export function Header({
   const { t, locale } = useTranslation();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
+  const [isStandaloneApp, setIsStandaloneApp] = useState(false);
+  const [showInstallModal, setShowInstallModal] = useState(false);
 
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as any).standalone === true;
+    setIsStandaloneApp(isStandalone);
+
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+  }, []);
+
+  const handleInstallDesktopApp = async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choiceResult = await deferredInstallPrompt.userChoice;
+      if (choiceResult?.outcome === 'accepted') {
+        setDeferredInstallPrompt(null);
+      }
+      return;
+    }
+    setShowInstallModal(true);
+  };
 
   // Global document click/touch listener for immediate outside dismissal on any mobile or desktop device
   useEffect(() => {
@@ -72,7 +106,7 @@ export function Header({
   }, [showUserMenu]);
 
   const { user, activeBusiness, logout } = useAuth();
-  const { isFreeKhata, canAccessCommercial, isAllowed } = useEntitlements();
+  const { isFreeKhata, canAccessCommercial, isAllowed, planName, isExpired, isTrial, displayText } = useEntitlements();
   const moduleConfig = useModuleConfig();
   const { themeId, setTheme, themes } = useAppTheme();
 
@@ -191,6 +225,19 @@ export function Header({
 
       {/* Right: Essential Global Controls Only */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Desktop App Install / Download Software CTA */}
+        {!isStandaloneApp && (
+          <button
+            type="button"
+            onClick={handleInstallDesktopApp}
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-all cursor-pointer shrink-0"
+            title={locale === 'hi' ? 'डेस्कटॉप सॉफ्टवेयर इंस्टॉल करें' : 'Download / Install Desktop App'}
+          >
+            <Download className="w-3.5 h-3.5 text-[#173653]" />
+            <span>{locale === 'hi' ? 'ऐप डाउनलोड' : 'Download App'}</span>
+          </button>
+        )}
+
         {/* Quick POS / New Bill CTA */}
         {showNewBill && (
           <Link
@@ -263,6 +310,37 @@ export function Header({
                 </div>
 
                 <div className="space-y-0.5">
+                  {/* SUBSCRIPTION DETAILS (Moved here from sidebar) */}
+                  {!isSuperAdmin && !isGharKharcha && !isFreeKhataRoute && (
+                    <div className="px-2.5 py-2 bg-slate-50 border border-slate-200/80 rounded-lg mb-1.5 space-y-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center gap-1 truncate">
+                          <Crown className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <span className="truncate">{planName}</span>
+                        </span>
+                        <span
+                          className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${
+                            isExpired
+                              ? 'bg-rose-100 text-rose-700'
+                              : isTrial
+                              ? 'bg-blue-100 text-blue-700'
+                              : 'bg-emerald-100 text-emerald-700'
+                          }`}
+                        >
+                          {isExpired ? 'EXPIRED' : activeBusiness?.subscription?.status || 'ACTIVE'}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-slate-500 leading-tight">{displayText}</p>
+                      <Link
+                        href="/subscription"
+                        onClick={() => setShowUserMenu(false)}
+                        className="inline-block text-[10.5px] font-bold text-[#1761A0] hover:underline pt-0.5"
+                      >
+                        {locale === 'hi' ? 'सब्सक्रिप्शन विवरण →' : 'Subscription Details →'}
+                      </Link>
+                    </div>
+                  )}
+
                   {/* USER THEME SELECTOR */}
                   <div className="px-2 py-1.5 bg-slate-50 rounded-lg mb-1 space-y-1.5">
                     <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1 px-1">
@@ -372,6 +450,20 @@ export function Header({
                     </Link>
                   )}
 
+                  {!isStandaloneApp && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowUserMenu(false);
+                        handleInstallDesktopApp();
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-1.5 text-slate-700 hover:text-slate-900 hover:bg-slate-50 rounded-lg transition-colors text-left font-medium cursor-pointer"
+                    >
+                      <Monitor className="w-3.5 h-3.5 text-[#173653]" />
+                      <span>{locale === 'hi' ? 'डेस्कटॉप ऐप डाउनलोड करें' : 'Download Desktop App'}</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
@@ -394,6 +486,62 @@ export function Header({
         isOpen={voiceModalOpen}
         onClose={() => setVoiceModalOpen(false)}
       />
+
+      {/* Desktop App Install Instructions Modal */}
+      {showInstallModal && (
+        <div className="fixed inset-0 z-[80] bg-slate-900/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#173653] text-white flex items-center justify-center">
+                  <Monitor className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-[#071D35]">
+                    {locale === 'hi' ? 'Pakka Chittha डेस्कटॉप सॉफ्टवेयर' : 'Install Pakka Chittha Desktop App'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">Windows / Mac / Linux</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowInstallModal(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2.5 text-xs text-slate-700 leading-relaxed">
+              <p>
+                {locale === 'hi'
+                  ? 'अपने कंप्यूटर पर इसे एक अलग सॉफ्टवेयर (Desktop App) के रूप में इंस्टॉल करने के लिए:'
+                  : 'To install Pakka Chittha as a standalone desktop software with a desktop shortcut:'}
+              </p>
+              <ol className="list-decimal list-inside space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <li>
+                  {locale === 'hi'
+                    ? 'Google Chrome या Microsoft Edge के एड्रेस बार में दाईं ओर बने Install (⊕ / कंप्यूटर) आइकन पर क्लिक करें।'
+                    : 'Click the Install icon (⊕ / monitor icon) on the right side of the Chrome or Edge address bar.'}
+                </li>
+                <li>
+                  {locale === 'hi'
+                    ? 'या ब्राउज़र मेनू (⋮) → "Cast, save, and share" → "Install Pakka Chittha" चुनें।'
+                    : 'Or open Browser Menu (⋮) → "Cast, save, and share" → "Install Pakka Chittha".'}
+                </li>
+              </ol>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInstallModal(false)}
+              className="w-full py-2.5 rounded-xl bg-[#173653] text-white text-xs font-semibold cursor-pointer"
+            >
+              {locale === 'hi' ? 'समझ गया' : 'Got it'}
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
