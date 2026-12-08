@@ -17,6 +17,7 @@ import {
   Eye,
   FileText,
   UtensilsCrossed,
+  Tag,
 } from 'lucide-react';
 import { ALL_TRADE_TYPES, GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES } from '@/lib/categories/moduleConfig';
 
@@ -270,9 +271,111 @@ export default function PlatformAdminBusinessesPage() {
         </div>
       </div>
 
-      {/* Businesses Table */}
+      {/* Businesses Table + Mobile Cards */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {loading ? (
+            <div className="py-10 text-center text-xs text-slate-400">
+              <RefreshCw className="w-5 h-5 animate-spin mx-auto text-emerald-600 mb-2" />
+              <span>Loading workspace records...</span>
+            </div>
+          ) : businesses.length === 0 ? (
+            <div className="py-10 text-center text-xs text-slate-500">No businesses matching criteria found.</div>
+          ) : (
+            businesses.map((b) => (
+              <div key={b.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 text-sm truncate">{b.businessName}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{b.ownerName} ({b.ownerEmail})</div>
+                    <div className="text-[11px] text-slate-600 font-medium mt-0.5">{b.tradeType} • {b.plan.replace('_PRO', '')}</div>
+                  </div>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                    b.subscriptionStatus === 'ACTIVE'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : b.subscriptionStatus === 'SUSPENDED'
+                      ? 'bg-red-50 text-red-700 border border-red-200'
+                      : 'bg-purple-50 text-purple-700 border border-purple-200'
+                  }`}>
+                    {b.subscriptionStatus}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTenant(b);
+                      setSelectedCategory(b.tradeType || 'Retail & Wholesale');
+                      setActionReason('');
+                      setModalType('CATEGORY');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Tag className="w-3 h-3" />
+                    <span>Category</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTenant(b);
+                      setSelectedPlan(b.plan === 'FREE_TRIAL' ? 'STARTER' : b.plan);
+                      setActionReason('');
+                      setModalType('PLAN');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <CreditCard className="w-3 h-3" />
+                    <span>Plan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTenant(b);
+                      setActionReason('');
+                      setModalType('EXTEND');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Clock className="w-3 h-3" />
+                    <span>Extend</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTenant(b);
+                      setModalType('VIEW');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Eye className="w-3 h-3" />
+                    <span>View</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTenant(b);
+                      setActionReason('');
+                      setModalType('STATUS');
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                      b.subscriptionStatus === 'SUSPENDED'
+                        ? 'border-emerald-200 text-emerald-700 bg-emerald-50'
+                        : 'border-rose-200 text-rose-700 bg-rose-50'
+                    }`}
+                  >
+                    <PowerOff className="w-3 h-3" />
+                    <span>{b.subscriptionStatus === 'SUSPENDED' ? 'Activate' : 'Suspend'}</span>
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -410,9 +513,10 @@ export default function PlatformAdminBusinessesPage() {
                             setModalType('CATEGORY');
                           }}
                           title="Change Business Category (Super Admin)"
-                          className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50"
+                          className="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
-                          <UtensilsCrossed className="w-4 h-4" />
+                          <Tag className="w-3.5 h-3.5" />
+                          <span>Category</span>
                         </button>
 
                         <button

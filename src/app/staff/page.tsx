@@ -878,9 +878,76 @@ export default function StaffPage() {
           )}
         </div>
 
-        {/* Staff Table */}
+        {/* Staff Table + Mobile Cards */}
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {loading ? (
+              <div className="py-8 text-center text-xs text-slate-400">Loading staff roster...</div>
+            ) : staffList.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-400">No staff members found.</div>
+            ) : (
+              staffList.map((member) => {
+                const info = ROLE_INFO[member.role] || ROLE_INFO[member.erpRole || ''] || {
+                  label: member.role,
+                  description: 'Custom tenant role',
+                  badge: 'bg-slate-100 text-slate-800 border-slate-200',
+                };
+                const isSelf = member.userId === currentUserId;
+                const isOwnerRole =
+                  member.role === 'BUSINESS_OWNER' ||
+                  member.role === 'OWNER' ||
+                  member.erpRole === 'OWNER';
+
+                return (
+                  <div key={member.membershipId} className="p-4 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900">{member.name}</div>
+                        <div className="font-mono text-[11px] text-slate-500 truncate">{member.email}</div>
+                        {member.phone && <div className="text-[11px] text-slate-500">{member.phone}</div>}
+                      </div>
+                      <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${info.badge}`}>
+                        {info.label}
+                      </span>
+                    </div>
+
+                    {isOwner && !isOwnerRole && !isSelf && (
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <select
+                          aria-label={`Change role for ${member.name}`}
+                          value={member.role}
+                          disabled={updatingRoleId === member.membershipId}
+                          onChange={(e) =>
+                            handleChangeStaffRole(member.membershipId, e.target.value, member.name)
+                          }
+                          className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700"
+                        >
+                          <option value="OPERATOR">Operator / Staff</option>
+                          <option value="MANAGER">Manager</option>
+                          <option value="ACCOUNTANT">Accountant (CA)</option>
+                          <option value="VIEWER">Viewer (Read-Only)</option>
+                          <option value="BILLING_STAFF">Billing &amp; POS Staff</option>
+                          <option value="INVENTORY_MANAGER">Inventory Manager</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveStaff(member.membershipId, member.name)}
+                          className="px-2.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead className="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-semibold border-b border-slate-200">
                 <tr>

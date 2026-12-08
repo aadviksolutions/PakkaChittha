@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    const [categories, items, stations] = await Promise.all([
+    const [categories, items, stations, popularAgg] = await Promise.all([
       prisma.menuCategory.findMany({
         where: { businessId: business.id, isActive: true },
         orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
@@ -39,9 +39,40 @@ export async function GET(req: NextRequest) {
         where: { businessId: business.id, isActive: true },
         orderBy: { name: 'asc' },
       }),
+      prisma.restaurantOrderItem.groupBy({
+        by: ['menuItemId'],
+        where: {
+          menuItemId: { not: null },
+          isCancelled: false,
+          order: { businessId: business.id, status: { not: 'CANCELLED' } },
+        },
+        _sum: { quantity: true },
+      }),
     ]);
 
-    return NextResponse.json({ success: true, categories, items, stations });
+    const freqMap = new Map<string, number>();
+    for (const row of popularAgg) {
+      if (row.menuItemId) {
+        freqMap.set(row.menuItemId, Number(row._sum.quantity || 0));
+      }
+    }
+
+    const sortedItems = items
+      .map((item) => ({
+        ...item,
+        orderFrequency: freqMap.get(item.id) || 0,
+      }))
+      .sort((a, b) => {
+        if (b.orderFrequency !== a.orderFrequency) {
+          return b.orderFrequency - a.orderFrequency;
+        }
+        if (a.sortOrder !== b.sortOrder) {
+          return a.sortOrder - b.sortOrder;
+        }
+        return a.name.localeCompare(b.name);
+      });
+
+    return NextResponse.json({ success: true, categories, items: sortedItems, stations });
   } catch (error: unknown) {
     if (error instanceof AuthError) {
       return NextResponse.json({ success: false, error: error.message }, { status: error.statusCode });

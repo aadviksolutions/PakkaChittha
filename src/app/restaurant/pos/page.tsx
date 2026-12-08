@@ -34,6 +34,7 @@ interface MenuItem {
   taxRate: number;
   isAvailable: boolean;
   isOutOfStock: boolean;
+  orderFrequency?: number;
   variants: Array<{ name: string; price: number }> | null;
   addons: Array<{ name: string; price: number }> | null;
   category: { id: string; name: string } | null;
@@ -78,6 +79,7 @@ export default function RestaurantPosPage() {
   const [loading, setLoading] = useState(true);
 
   const [selectedCat, setSelectedCat] = useState<string>('ALL');
+  const [posTab, setPosTab] = useState<'MENU' | 'ACTIVE'>('MENU');
   const [searchQuery, setSearchQuery] = useState('');
   const [orderType, setOrderType] = useState<'DINE_IN' | 'TAKEAWAY' | 'DELIVERY' | 'ONLINE' | 'COUNTER'>('DINE_IN');
   const [selectedTableId, setSelectedTableId] = useState<string>('');
@@ -390,11 +392,44 @@ export default function RestaurantPosPage() {
           </div>
         </div>
 
+        {/* POS Mode Tabs: Menu vs Active Running Orders & Tables */}
+        <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-slate-200 p-2">
+          <button
+            type="button"
+            onClick={() => setPosTab('MENU')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+              posTab === 'MENU'
+                ? 'bg-[#173653] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            {isHi ? 'मेनू व ऑर्डर' : 'Menu & Order'} ({menuItems.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setPosTab('ACTIVE')}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-2 ${
+              posTab === 'ACTIVE'
+                ? 'bg-[#173653] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            <span>{isHi ? 'चालू ऑर्डर व टेबल्स' : 'Active Running Orders & Tables'}</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              posTab === 'ACTIVE' ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-800'
+            }`}>
+              {activeOrders.length}
+            </span>
+          </button>
+        </div>
+
         {/* Main POS Split Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          {/* LEFT: Menu Browser (7 cols) */}
+          {/* LEFT: Menu Browser OR Active Running Orders/Tables (7 cols) */}
           <div className="lg:col-span-7 space-y-3">
-            {/* Search & Categories */}
+            {posTab === 'MENU' ? (
+              <>
+                {/* Search & Categories */}
             <div className="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-3">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -468,9 +503,16 @@ export default function RestaurantPosPage() {
                       <div className="space-y-1">
                         <div className="flex items-start justify-between gap-1.5">
                           <DietaryDot type={item.dietaryType} />
-                          {item.shortCode && (
-                            <span className="text-[10px] font-mono text-slate-400">#{item.shortCode}</span>
-                          )}
+                          <div className="flex items-center gap-1">
+                            {(item.orderFrequency || 0) > 0 && (
+                              <span className="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-[#008A36] border border-emerald-200">
+                                {item.orderFrequency}x
+                              </span>
+                            )}
+                            {item.shortCode && (
+                              <span className="text-[10px] font-mono text-slate-400">#{item.shortCode}</span>
+                            )}
+                          </div>
                         </div>
                         <p className="text-xs font-bold text-slate-900 line-clamp-2">{item.name}</p>
                       </div>
@@ -487,66 +529,134 @@ export default function RestaurantPosPage() {
                 })}
               </div>
             )}
-
-            {/* Running Orders Strip */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  {isHi ? 'चालू ऑर्डर' : 'Active Running Orders'} ({activeOrders.length})
-                </h2>
-                {selectedRunningOrder && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedRunningOrder(null)}
-                    className="text-xs font-semibold text-[#2878CE] hover:underline cursor-pointer"
-                  >
-                    {isHi ? '+ नया ऑर्डर शुरू करें' : '+ Start New Order'}
-                  </button>
-                )}
-              </div>
-
-              {activeOrders.length === 0 ? (
-                <p className="text-xs text-slate-400 py-3">{isHi ? 'अभी कोई चालू ऑर्डर नहीं है।' : 'No active running orders.'}</p>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {activeOrders.map((ord) => (
-                    <div
-                      key={ord.id}
-                      onClick={() => setSelectedRunningOrder(ord)}
-                      className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                        selectedRunningOrder?.id === ord.id
-                          ? 'border-[#173653] bg-slate-50'
-                          : 'border-slate-200 hover:border-slate-300 bg-white'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#071D35]">{ord.orderNumber}</span>
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-[#2878CE]">
-                          {ord.table ? `Table ${ord.table.tableNumber}` : ord.orderType}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
-                        <span>{ord.items?.filter((i: any) => !i.isCancelled).length || 0} items • {ord.status}</span>
-                        <span className="font-bold text-slate-900">₹{ord.total}</span>
-                      </div>
-                      <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSettlingOrder(ord);
-                            setPaymentSplits([{ method: 'CASH', amount: String(ord.balanceDue || ord.total), reference: '' }]);
-                          }}
-                          className="flex-1 py-1.5 rounded-lg bg-[#008A36] hover:bg-[#006B2B] text-white text-[11px] font-semibold cursor-pointer"
-                        >
-                          {isHi ? 'बिल सेटल करें' : 'Settle / Bill'} ₹{ord.balanceDue || ord.total}
-                        </button>
-                      </div>
+              </>
+            ) : (
+              <div className="space-y-4">
+                {/* Running Tables Overview */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      {isHi ? 'चालू व सभी टेबल्स' : 'Tables Status'} ({tables.filter((t) => t.status === 'OCCUPIED').length} {isHi ? 'व्यस्त' : 'Occupied'} / {tables.length})
+                    </h2>
+                    <Link href="/restaurant/tables" className="text-xs font-semibold text-[#2878CE] hover:underline">
+                      {isHi ? 'फ्लोर प्लान खोलें' : 'Floor Plan'}
+                    </Link>
+                  </div>
+                  {tables.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-2">{isHi ? 'कोई टेबल नहीं बनी है।' : 'No tables configured yet.'}</p>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {tables.map((t) => {
+                        const isOccupied = t.status === 'OCCUPIED';
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              if (t.activeOrder) {
+                                const found = activeOrders.find((o) => o.id === t.activeOrder.id) || t.activeOrder;
+                                setSelectedRunningOrder(found);
+                              } else {
+                                setSelectedRunningOrder(null);
+                                setOrderType('DINE_IN');
+                                setSelectedTableId(t.id);
+                                setPosTab('MENU');
+                              }
+                            }}
+                            className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                              isOccupied
+                                ? 'bg-rose-50 border-rose-300 text-rose-900'
+                                : t.status === 'RESERVED'
+                                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                                : 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-xs font-bold">
+                              <span>{isHi ? 'टेबल' : 'Table'} {t.tableNumber}</span>
+                              <span className="text-[9.5px] uppercase">{t.status}</span>
+                            </div>
+                            <p className="text-[10.5px] opacity-80 mt-0.5">
+                              {t.activeOrder ? `${t.activeOrder.orderNumber} • ₹${t.activeOrder.total}` : `${t.capacity} ${isHi ? 'सीटें' : 'Seats'}`}
+                            </p>
+                          </button>
+                        );
+                      })}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
+
+                {/* Running Orders Strip */}
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      {isHi ? 'चालू ऑर्डर' : 'Active Running Orders'} ({activeOrders.length})
+                    </h2>
+                    {selectedRunningOrder && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedRunningOrder(null)}
+                        className="text-xs font-semibold text-[#2878CE] hover:underline cursor-pointer"
+                      >
+                        {isHi ? '+ नया ऑर्डर शुरू करें' : '+ Start New Order'}
+                      </button>
+                    )}
+                  </div>
+
+                  {activeOrders.length === 0 ? (
+                    <p className="text-xs text-slate-400 py-3">{isHi ? 'अभी कोई चालू ऑर्डर नहीं है।' : 'No active running orders.'}</p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {activeOrders.map((ord) => (
+                        <div
+                          key={ord.id}
+                          onClick={() => setSelectedRunningOrder(ord)}
+                          className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                            selectedRunningOrder?.id === ord.id
+                              ? 'border-[#173653] bg-slate-50'
+                              : 'border-slate-200 hover:border-slate-300 bg-white'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-bold text-[#071D35]">{ord.orderNumber}</span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-[#2878CE]">
+                              {ord.table ? `${isHi ? 'टेबल' : 'Table'} ${ord.table.tableNumber}` : ord.orderType}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between text-[11px] text-slate-500 mt-1">
+                            <span>{ord.items?.filter((i: any) => !i.isCancelled).length || 0} {isHi ? 'आइटम' : 'items'} • {ord.status}</span>
+                            <span className="font-bold text-slate-900">₹{ord.total}</span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-100">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedRunningOrder(ord);
+                                setPosTab('MENU');
+                              }}
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-[11px] font-semibold cursor-pointer hover:bg-slate-50"
+                            >
+                              {isHi ? '+ आइटम जोड़ें' : '+ Add Items'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSettlingOrder(ord);
+                                setPaymentSplits([{ method: 'CASH', amount: String(ord.balanceDue || ord.total), reference: '' }]);
+                              }}
+                              className="flex-1 py-1.5 rounded-lg bg-[#008A36] hover:bg-[#006B2B] text-white text-[11px] font-semibold cursor-pointer"
+                            >
+                              {isHi ? 'बिल सेटल करें' : 'Settle / Bill'} ₹{ord.balanceDue || ord.total}
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* RIGHT: Current Order Ticket / Cart (5 cols) */}

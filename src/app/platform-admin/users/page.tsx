@@ -18,7 +18,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Edit2,
+  Trash2,
+  Tag,
 } from 'lucide-react';
+import { GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES } from '@/lib/categories/moduleConfig';
 
 interface PlatformUser {
   id: string;
@@ -57,9 +61,14 @@ export default function PlatformAdminUsersPage() {
 
   // Modals
   const [selectedUser, setSelectedUser] = useState<PlatformUser | null>(null);
-  const [modalType, setModalType] = useState<'SUSPEND' | 'PLAN' | 'VIEW' | null>(null);
+  const [modalType, setModalType] = useState<'SUSPEND' | 'PLAN' | 'VIEW' | 'EDIT' | 'CATEGORY' | 'DELETE' | null>(null);
   const [actionReason, setActionReason] = useState('');
   const [selectedPlan, setSelectedPlan] = useState('STARTER');
+  const [selectedCategory, setSelectedCategory] = useState('Retail & Wholesale');
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editRole, setEditRole] = useState('USER');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -165,6 +174,84 @@ export default function PlatformAdminUsersPage() {
     }
   };
 
+  const handleEditUser = async () => {
+    if (!selectedUser) return;
+    if (!editName.trim() || !editEmail.trim()) {
+      toast.error('Name and email are required.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const res = await fetch(`/api/platform-admin/users/${selectedUser.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'UPDATE_USER',
+          name: editName.trim(),
+          email: editEmail.trim(),
+          phone: editPhone.trim() || null,
+          platformRole: editRole,
+          reason: actionReason.trim() || 'Super Admin user profile update',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update user');
+      toast.success(data.message || 'User updated');
+      setModalType(null);
+      setSelectedUser(null);
+      fetchUsers();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Update failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCategoryChange = async () => {
+    if (!selectedUser) return;
+    try {
+      setSubmitting(true);
+      const res = await fetch(`/api/platform-admin/users/${selectedUser.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tradeType: selectedCategory,
+          reason: actionReason.trim() || 'Super Admin business category update',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update category');
+      toast.success(data.message || 'Business category updated');
+      setModalType(null);
+      setSelectedUser(null);
+      fetchUsers();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Category update failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteUser = async () => {
+    if (!selectedUser) return;
+    try {
+      setSubmitting(true);
+      const res = await fetch(`/api/platform-admin/users/${selectedUser.id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to delete user');
+      toast.success(data.message || 'User deleted');
+      setModalType(null);
+      setSelectedUser(null);
+      fetchUsers();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Delete failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -231,9 +318,131 @@ export default function PlatformAdminUsersPage() {
         </div>
       </div>
 
-      {/* Users Table */}
+      {/* Users Table + Mobile Cards */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden divide-y divide-slate-100">
+          {loading ? (
+            <div className="py-10 text-center text-xs text-slate-400">
+              <RefreshCw className="w-5 h-5 animate-spin mx-auto text-emerald-600 mb-2" />
+              <span>Loading platform user records...</span>
+            </div>
+          ) : users.length === 0 ? (
+            <div className="py-10 text-center text-xs text-slate-500">No users matching criteria found.</div>
+          ) : (
+            users.map((u) => (
+              <div key={u.id} className="p-4 space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 text-sm truncate">{u.name}</div>
+                    <div className="text-[11px] text-slate-500 font-mono truncate">{u.email}</div>
+                    {u.phone && <div className="text-[11px] text-slate-500">{u.phone}</div>}
+                  </div>
+                  {u.isSuspended ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full shrink-0">
+                      Suspended
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
+                      Active
+                    </span>
+                  )}
+                </div>
+
+                {u.business && (
+                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-800 truncate">{u.business.name}</div>
+                      <div className="text-slate-500">{u.business.tradeType || 'Retail & Wholesale'}</div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-white border border-slate-200 text-slate-700 shrink-0">
+                      {u.business.plan.replace('_PRO', '')}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUser(u);
+                      setEditName(u.name);
+                      setEditEmail(u.email);
+                      setEditPhone(u.phone || '');
+                      setEditRole(u.platformRole || 'USER');
+                      setActionReason('');
+                      setModalType('EDIT');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Edit2 className="w-3 h-3" />
+                    <span>Edit</span>
+                  </button>
+                  {u.business && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedUser(u);
+                        setSelectedCategory(u.business?.tradeType || 'Retail & Wholesale');
+                        setActionReason('');
+                        setModalType('CATEGORY');
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Tag className="w-3 h-3" />
+                      <span>Category</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUser(u);
+                      setSelectedPlan(u.business?.plan || 'STARTER');
+                      setActionReason('');
+                      setModalType('PLAN');
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <CreditCard className="w-3 h-3" />
+                    <span>Plan</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUser(u);
+                      setActionReason('');
+                      setModalType('SUSPEND');
+                    }}
+                    className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
+                      u.isSuspended
+                        ? 'border-emerald-200 text-emerald-700 bg-emerald-50'
+                        : 'border-amber-200 text-amber-700 bg-white'
+                    }`}
+                  >
+                    <PowerOff className="w-3 h-3" />
+                    <span>{u.isSuspended ? 'Activate' : 'Suspend'}</span>
+                  </button>
+                  {u.platformRole !== 'SUPER_ADMIN' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedUser(u);
+                        setModalType('DELETE');
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Delete</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-slate-50/80 border-b border-slate-200/90 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -322,17 +531,48 @@ export default function PlatformAdminUsersPage() {
                     </td>
 
                     <td className="py-3.5 px-4 text-right">
-                      <div className="inline-flex items-center gap-1.5">
+                      <div className="inline-flex items-center gap-1">
                         <button
                           onClick={() => {
                             setSelectedUser(u);
                             setModalType('VIEW');
                           }}
                           title="View Profile Details"
-                          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
+
+                        <button
+                          onClick={() => {
+                            setSelectedUser(u);
+                            setEditName(u.name);
+                            setEditEmail(u.email);
+                            setEditPhone(u.phone || '');
+                            setEditRole(u.platformRole || 'USER');
+                            setActionReason('');
+                            setModalType('EDIT');
+                          }}
+                          title="Edit User"
+                          className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 cursor-pointer"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+
+                        {u.business && (
+                          <button
+                            onClick={() => {
+                              setSelectedUser(u);
+                              setSelectedCategory(u.business?.tradeType || 'Retail & Wholesale');
+                              setActionReason('');
+                              setModalType('CATEGORY');
+                            }}
+                            title="Change Business Category"
+                            className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 cursor-pointer"
+                          >
+                            <Tag className="w-4 h-4" />
+                          </button>
+                        )}
 
                         <button
                           onClick={() => {
@@ -342,7 +582,7 @@ export default function PlatformAdminUsersPage() {
                             setModalType('PLAN');
                           }}
                           title="Correct Subscription Plan"
-                          className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50"
+                          className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 cursor-pointer"
                         >
                           <CreditCard className="w-4 h-4" />
                         </button>
@@ -354,14 +594,27 @@ export default function PlatformAdminUsersPage() {
                             setModalType('SUSPEND');
                           }}
                           title={u.isSuspended ? 'Reactivate User' : 'Suspend User'}
-                          className={`p-1.5 rounded-lg ${
+                          className={`p-1.5 rounded-lg cursor-pointer ${
                             u.isSuspended
                               ? 'text-emerald-700 hover:bg-emerald-50'
-                              : 'text-red-600 hover:bg-red-50'
+                              : 'text-amber-600 hover:bg-amber-50'
                           }`}
                         >
                           <PowerOff className="w-4 h-4" />
                         </button>
+
+                        {u.platformRole !== 'SUPER_ADMIN' && (
+                          <button
+                            onClick={() => {
+                              setSelectedUser(u);
+                              setModalType('DELETE');
+                            }}
+                            title="Delete User"
+                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -532,6 +785,114 @@ export default function PlatformAdminUsersPage() {
                 className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm"
               >
                 {submitting ? 'Applying Plan...' : 'Apply Plan Correction'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT USER MODAL */}
+      {modalType === 'EDIT' && selectedUser && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900 text-sm">Edit User Account</h3>
+              <button onClick={() => setModalType(null)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Full Name</label>
+                <input value={editName} onChange={(e) => setEditName(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Email</label>
+                <input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Phone</label>
+                <input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Platform Role</label>
+                <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50">
+                  <option value="USER">USER (Standard Client)</option>
+                  <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setModalType(null)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+              <button type="button" onClick={handleEditUser} disabled={submitting} className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#173653] hover:bg-[#071D35] cursor-pointer">
+                {submitting ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CHANGE BUSINESS CATEGORY MODAL */}
+      {modalType === 'CATEGORY' && selectedUser && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900 text-sm">Change Client Business Category</h3>
+              <button onClick={() => setModalType(null)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600">
+              Workspace: <strong>{selectedUser.business?.name}</strong> (Current: <strong>{selectedUser.business?.tradeType || 'Retail & Wholesale'}</strong>)
+            </p>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Select New Business Category</label>
+                <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold">
+                  <optgroup label="General Business Categories">
+                    {GENERAL_TRADE_TYPES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Restaurant & Food Service Module">
+                    {RESTAURANT_SUBCATEGORIES.map((t) => (
+                      <option key={t} value={t}>{t}</option>
+                    ))}
+                  </optgroup>
+                </select>
+              </div>
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">Audit Reason (Optional)</label>
+                <input value={actionReason} onChange={(e) => setActionReason(e.target.value)} placeholder="e.g. Client requested switch to Restaurant via email" className="w-full px-3 py-2 rounded-xl border border-slate-200" />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setModalType(null)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+              <button type="button" onClick={handleCategoryChange} disabled={submitting} className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#173653] hover:bg-[#071D35] cursor-pointer">
+                {submitting ? 'Updating...' : 'Update Category'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE USER MODAL */}
+      {modalType === 'DELETE' && selectedUser && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="font-bold text-rose-700 text-sm">Delete User Account</h3>
+              <button onClick={() => setModalType(null)} className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-600">
+              Are you sure you want to permanently delete <strong>{selectedUser.name}</strong> ({selectedUser.email})? This removes their sessions and workspace memberships.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button type="button" onClick={() => setModalType(null)} className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+              <button type="button" onClick={handleDeleteUser} disabled={submitting} className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">
+                {submitting ? 'Deleting...' : 'Delete User'}
               </button>
             </div>
           </div>
