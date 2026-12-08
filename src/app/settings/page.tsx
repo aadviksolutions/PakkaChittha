@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { ModulePageShell } from '@/components/shared/ModulePageShell';
 import {
   Building2,
@@ -21,7 +22,7 @@ import { UpiQrCode } from '@/components/shared/UpiQrCode';
 import { useTranslation } from '@/i18n/context';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
 import { useAuth } from '@/context/AuthContext';
-import { GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES, isRestaurantTradeType } from '@/lib/categories/moduleConfig';
+import { ALL_TRADE_TYPES, GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES, isRestaurantTradeType } from '@/lib/categories/moduleConfig';
 
 interface BusinessSettings {
   id: string;
@@ -45,9 +46,11 @@ interface BusinessSettings {
 }
 
 export default function SettingsPage() {
+  const router = useRouter();
   const toast = useToast();
   const { refreshSession } = useAuth();
   const { t } = useTranslation();
+  const [savingCategory, setSavingCategory] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qrInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
@@ -163,6 +166,8 @@ export default function SettingsPage() {
           id: data.business.id || '',
           name: data.business.name || '',
           legalName: data.business.legalName || '',
+          tradeType: data.business.tradeType || 'Retail & Wholesale',
+          businessCategory: data.business.businessCategory || (isRestaurantTradeType(data.business.tradeType) ? 'RESTAURANT' : 'GENERAL'),
           gstin: data.business.gstin || '',
           state: data.business.state || 'Maharashtra (27)',
           address: data.business.address || '',
@@ -329,6 +334,33 @@ export default function SettingsPage() {
     }
   };
 
+  const handleSaveCategoryOnly = async () => {
+    const selectedType = settings.tradeType || 'Retail & Wholesale';
+    try {
+      setSavingCategory(true);
+      const res = await fetch('/api/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tradeType: selectedType }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to update business category');
+      }
+      await refreshSession();
+      router.refresh();
+      toast.success(
+        isRestaurantTradeType(selectedType)
+          ? `Switched to ${selectedType} — Restaurant POS & Modules activated!`
+          : `Switched to ${selectedType} — Standard PakkaChittha workspace activated!`
+      );
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Error updating business category');
+    } finally {
+      setSavingCategory(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settings.name.trim()) {
@@ -380,6 +412,73 @@ export default function SettingsPage() {
         </div>
       ) : (
         <form onSubmit={handleSave} className="space-y-6">
+          {/* Business Category & Workspace Mode Switcher (All Business Users) */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[#173653]" />
+                <div>
+                  <h3 className="font-bold text-sm text-slate-900">Business Category &amp; Workspace Mode</h3>
+                  <p className="text-[11px] text-slate-500">
+                    Available for all business users. Switch between Standard Trade and Restaurant/Food POS anytime — all past data stays safe.
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border shrink-0 self-start sm:self-center ${
+                  isRestaurantTradeType(settings.tradeType)
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : 'bg-slate-100 text-[#173653] border-slate-200'
+                }`}
+              >
+                {isRestaurantTradeType(settings.tradeType) ? 'Restaurant POS Mode' : 'Standard Business Mode'}
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 text-xs">
+              <select
+                value={settings.tradeType || 'Retail & Wholesale'}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSettings({
+                    ...settings,
+                    tradeType: val,
+                    businessCategory: isRestaurantTradeType(val) ? 'RESTAURANT' : 'GENERAL',
+                  });
+                }}
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-900 font-semibold focus:outline-none focus:border-[#173653] focus:bg-white"
+              >
+                {settings.tradeType &&
+                  !ALL_TRADE_TYPES.some((t) => t === settings.tradeType) && (
+                    <option value={settings.tradeType}>{settings.tradeType}</option>
+                  )}
+                <optgroup label="Retail, Trade &amp; Services (Standard PakkaChittha)">
+                  {GENERAL_TRADE_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Restaurant &amp; Food Business (Activates Restaurant POS)">
+                  {RESTAURANT_SUBCATEGORIES.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+
+              <button
+                type="button"
+                onClick={handleSaveCategoryOnly}
+                disabled={savingCategory}
+                className="px-5 py-2.5 rounded-xl bg-[#173653] hover:bg-[#071D35] text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                {savingCategory ? 'Updating...' : 'Update Category'}
+              </button>
+            </div>
+          </div>
+
           {/* Brand Logo & Visual Identity */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
