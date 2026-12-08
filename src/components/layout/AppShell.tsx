@@ -140,7 +140,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ToastProvider>
             <InactivityLockProvider>
               <GlobalVoiceInputHelper />
-              <AskPakkuWidget />
+              {/* Temporarily hidden per user request; keep intact for easy re-enable */}
+              {/* <AskPakkuWidget /> */}
               <React.Suspense
                 fallback={
                   <div className="min-h-screen bg-[#fcfbf9] flex items-center justify-center">
