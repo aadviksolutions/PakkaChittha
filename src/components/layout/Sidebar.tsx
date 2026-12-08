@@ -8,6 +8,7 @@ import {
   NAVIGATION_GROUPS,
   FREE_KHATA_NAVIGATION_ITEMS,
   BUSINESS_NAVIGATION_ITEMS,
+  RESTAURANT_NAVIGATION_ITEMS,
   HOUSEHOLD_NAVIGATION_ITEMS,
   ACCOUNTANT_NAVIGATION_ITEMS,
   NavigationItem,
@@ -50,7 +51,11 @@ import {
   ClipboardList,
   Wallet,
   Percent,
-  Sparkles,
+  UtensilsCrossed,
+  ChefHat,
+  QrCode,
+  Calendar,
+  Printer,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -91,10 +96,15 @@ const ICON_MAP: Record<string, React.ElementType> = {
   ClipboardList,
   Wallet,
   Percent,
-  Sparkles,
+  UtensilsCrossed,
+  ChefHat,
+  QrCode,
+  Calendar,
+  Printer,
 };
 
 import { useEntitlements } from '@/hooks/useEntitlements';
+import { useModuleConfig } from '@/hooks/useModuleConfig';
 
 export function Sidebar({
   mobileOpen,
@@ -105,6 +115,7 @@ export function Sidebar({
   const pathname = usePathname();
   const { activeBusiness } = useAuth();
   const { t } = useTranslation();
+  const moduleConfig = useModuleConfig();
   const {
     isFreeKhata,
     isAllowed,
@@ -265,6 +276,29 @@ export function Sidebar({
         items: filteredAccountantItems,
       },
     ];
+  } else if (moduleConfig.isRestaurant) {
+    const filteredRestaurantItems = RESTAURANT_NAVIGATION_ITEMS.filter((item: NavigationItem) => {
+      if (item.id === 'purchases') return isAllowed('canManagePurchases');
+      if (item.id === 'suppliers') return isAllowed('canManageSuppliers');
+      if (item.id === 'staff') {
+        return isAllowed('canManageStaff') && erpRole !== 'ACCOUNTANT' && erpRole !== 'VIEWER';
+      }
+      if (item.id === 'subscription') {
+        return erpRole === 'OWNER' || isSuperAdmin;
+      }
+      return true;
+    });
+
+    visibleGroups = [
+      {
+        id: 'restaurant_workspace',
+        title: `${moduleConfig.subcategory || 'Restaurant'} Workspace`,
+        scope: 'BUSINESS_WORKSPACE' as const,
+        description: 'Restaurant POS, Tables, KDS & Recipes',
+        badge: planName,
+        items: filteredRestaurantItems,
+      },
+    ];
   } else {
     visibleGroups = [
       {
@@ -391,8 +425,8 @@ export function Sidebar({
                     {group.badge && (
                       <span
                         className={`text-[9px] font-semibold px-1.5 py-0.2 rounded border ${isPlatformAdminGroup
-                            ? 'bg-purple-900/60 text-purple-300 border-purple-700/50'
-                            : 'bg-white/10 text-slate-300 border-white/10'
+                          ? 'bg-purple-900/60 text-purple-300 border-purple-700/50'
+                          : 'bg-white/10 text-slate-300 border-white/10'
                           }`}
                       >
                         {group.badge}
@@ -434,8 +468,8 @@ export function Sidebar({
                         <div className="flex items-center gap-2.5 min-w-0">
                           <Icon
                             className={`w-4 h-4 shrink-0 transition-colors ${isActive
-                                ? 'text-white'
-                                : 'text-slate-400 group-hover:text-white'
+                              ? 'text-white'
+                              : 'text-slate-400 group-hover:text-white'
                               }`}
                           />
                           {!isCollapsed && <span className="truncate">{getTranslatedNavName(item)}</span>}
@@ -444,8 +478,8 @@ export function Sidebar({
                         {!isCollapsed && item.badge && (
                           <span
                             className={`text-[10px] font-medium px-1.5 py-0.2 rounded transition-colors ${isActive
-                                ? 'bg-white/20 text-white'
-                                : 'bg-white/10 text-slate-300 border border-white/10'
+                              ? 'bg-white/20 text-white'
+                              : 'bg-white/10 text-slate-300 border border-white/10'
                               }`}
                           >
                             {item.badge}
@@ -522,12 +556,12 @@ export function Sidebar({
                       {isSuperAdmin ? 'Super Admin' : planName}
                     </span>
                     <span className={`text-[9px] font-semibold px-1.5 py-0.2 rounded border uppercase ${isSuperAdmin
-                        ? 'text-purple-300 bg-purple-900/60 border-purple-700'
-                        : isExpired
-                          ? 'text-rose-300 bg-rose-900/60 border-rose-700'
-                          : isTrial
-                            ? 'text-blue-300 bg-blue-900/60 border-blue-700'
-                            : 'text-emerald-300 bg-emerald-900/60 border-emerald-700'
+                      ? 'text-purple-300 bg-purple-900/60 border-purple-700'
+                      : isExpired
+                        ? 'text-rose-300 bg-rose-900/60 border-rose-700'
+                        : isTrial
+                          ? 'text-blue-300 bg-blue-900/60 border-blue-700'
+                          : 'text-emerald-300 bg-emerald-900/60 border-emerald-700'
                       }`}>
                       {isSuperAdmin ? 'ROOT ACCESS' : isExpired ? 'EXPIRED' : planStatus}
                     </span>

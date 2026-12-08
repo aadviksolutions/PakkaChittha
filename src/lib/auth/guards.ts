@@ -339,6 +339,36 @@ export async function requireScaleErpAccess(
   return result;
 }
 
+import { getRestaurantPlatformControl } from '@/lib/admin/settings';
+import { getModuleConfig } from '@/lib/categories/moduleConfig';
+
+/**
+ * Strictly requires that the active business is in the Restaurant category
+ * AND that the Restaurant module is enabled by Super Admin & subscription plan.
+ * Backend enforcement so non-restaurant businesses can never access restaurant APIs.
+ */
+export async function requireRestaurantAccess(
+  requestedBusinessId?: string,
+  allowedRoles?: Array<BusinessRole | ErpRole | string>
+) {
+  const result = await requireCommercialAccess(requestedBusinessId, allowedRoles);
+  const platformControl = await getRestaurantPlatformControl();
+  const moduleConfig = getModuleConfig(result.business, platformControl);
+
+  if (!moduleConfig.isRestaurant) {
+    throw new AuthError(
+      'Restaurant Management Module is not active for this business category or subscription plan.',
+      403
+    );
+  }
+
+  return {
+    ...result,
+    moduleConfig,
+    platformControl,
+  };
+}
+
 /**
  * Enforces Owner-configured Branch and Financial Year scopes for Accountants.
  */

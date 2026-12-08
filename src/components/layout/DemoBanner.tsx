@@ -35,15 +35,15 @@ export function DemoBanner() {
     planKey === 'STARTER'
       ? 'bg-blue-600 text-white'
       : planKey === 'GROWTH'
-      ? 'bg-[#00B887] text-white'
-      : 'bg-purple-600 text-white';
+        ? 'bg-[#00B887] text-white'
+        : 'bg-purple-600 text-white';
 
   const planHighlights =
     planKey === 'STARTER'
       ? '1 User • 1 Location • Basic Billing & Udhaar'
       : planKey === 'GROWTH'
-      ? '3 Users • 1 Location • Purchases & Low-Stock Alerts'
-      : '10 Users • 3 Branches • Multi-Location & Audit Trail';
+        ? '3 Users • 1 Location • Purchases & Low-Stock Alerts'
+        : '10 Users • 3 Branches • Multi-Location & Audit Trail';
 
   const handleResetDemo = async () => {
     try {
@@ -128,11 +128,10 @@ export function DemoBanner() {
                   type="button"
                   disabled={switching || p === planKey}
                   onClick={() => handleSwitchDemo(p)}
-                  className={`px-2 py-0.5 rounded transition-all cursor-pointer font-bold ${
-                    p === planKey
-                      ? 'bg-[#00B887] text-white shadow-2xs'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-700/80'
-                  }`}
+                  className={`px-2 py-0.5 rounded transition-all cursor-pointer font-bold ${p === planKey
+                    ? 'bg-[#00B887] text-white shadow-2xs'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-700/80'
+                    }`}
                 >
                   {p}
                 </button>

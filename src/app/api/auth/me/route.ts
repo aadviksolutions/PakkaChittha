@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getCurrentSession } from '@/lib/auth/session';
-
+import { getRestaurantPlatformControl } from '@/lib/admin/settings';
 
 export async function GET() {
   try {
-    const session = await getCurrentSession();
+    const [session, restaurantControl] = await Promise.all([
+      getCurrentSession(),
+      getRestaurantPlatformControl(),
+    ]);
 
     if (!session) {
       return NextResponse.json(
@@ -18,6 +21,7 @@ export async function GET() {
       user: session.user,
       activeBusiness: session.activeBusiness,
       memberships: session.memberships,
+      restaurantControl,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to retrieve session';

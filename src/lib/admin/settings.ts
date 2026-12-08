@@ -136,3 +136,48 @@ export async function updatePlatformSetting(
     },
   });
 }
+
+import {
+  DEFAULT_RESTAURANT_PLATFORM_CONTROL,
+  RestaurantPlatformControl,
+} from '@/lib/categories/moduleConfig';
+
+export async function getRestaurantPlatformControl(): Promise<RestaurantPlatformControl> {
+  try {
+    const records = await (prisma as any).platformSetting.findMany({
+      where: {
+        key: {
+          in: [
+            'restaurantModuleEnabled',
+            'restaurantEnabledSubcategories',
+            'restaurantEnabledPlans',
+          ],
+        },
+      },
+    });
+    const result: RestaurantPlatformControl = {
+      restaurantModuleEnabled: DEFAULT_RESTAURANT_PLATFORM_CONTROL.restaurantModuleEnabled,
+      enabledSubcategories: [...DEFAULT_RESTAURANT_PLATFORM_CONTROL.enabledSubcategories],
+      enabledPlans: [...DEFAULT_RESTAURANT_PLATFORM_CONTROL.enabledPlans],
+    };
+
+    for (const r of records) {
+      if (r.key === 'restaurantModuleEnabled') {
+        result.restaurantModuleEnabled = r.value !== 'false';
+      } else if (r.key === 'restaurantEnabledSubcategories') {
+        try {
+          const parsed = JSON.parse(r.value);
+          if (Array.isArray(parsed)) result.enabledSubcategories = parsed;
+        } catch {}
+      } else if (r.key === 'restaurantEnabledPlans') {
+        try {
+          const parsed = JSON.parse(r.value);
+          if (Array.isArray(parsed)) result.enabledPlans = parsed;
+        } catch {}
+      }
+    }
+    return result;
+  } catch {
+    return DEFAULT_RESTAURANT_PLATFORM_CONTROL;
+  }
+}

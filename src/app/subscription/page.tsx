@@ -425,13 +425,12 @@ export default function SubscriptionPage() {
                     Active Plan: {OFFICIAL_PLANS[activePlanKey]?.name || currentPlan.replace('_', ' ')}
                   </h3>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                      subscription?.status === 'ACTIVE'
-                        ? 'bg-orange-50 text-[#EA580C] border-orange-200'
-                        : subscription?.status === 'TRIALING'
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${subscription?.status === 'ACTIVE'
+                      ? 'bg-orange-50 text-[#EA580C] border-orange-200'
+                      : subscription?.status === 'TRIALING'
                         ? 'bg-blue-50 text-blue-800 border-blue-200'
                         : 'bg-rose-50 text-rose-800 border-rose-200'
-                    }`}
+                      }`}
                   >
                     {subscription?.status || 'TRIALING'}
                   </span>
@@ -439,15 +438,14 @@ export default function SubscriptionPage() {
                 <p className="text-xs text-slate-500 mt-0.5">
                   {isTrial
                     ? `7-Day Free Evaluation Period (${subscription?.trialDaysRemaining || 7} days remaining)`
-                    : `Active subscription valid until ${
-                        subscription?.endDate
-                          ? new Date(subscription.endDate).toLocaleDateString('en-IN', {
-                              day: '2-digit',
-                              month: 'short',
-                              year: 'numeric',
-                            })
-                          : 'Renewal'
-                      }`}
+                    : `Active subscription valid until ${subscription?.endDate
+                      ? new Date(subscription.endDate).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                      })
+                      : 'Renewal'
+                    }`}
                 </p>
               </div>
             </div>
@@ -509,11 +507,10 @@ export default function SubscriptionPage() {
                 key={item.key}
                 type="button"
                 onClick={() => setInterval(item.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  interval === item.key
-                    ? 'bg-[#071F38] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${interval === item.key
+                  ? 'bg-[#071F38] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
               >
                 <span>{item.label}</span>
               </button>
@@ -625,11 +622,10 @@ export default function SubscriptionPage() {
                   return (
                     <div
                       key={key}
-                      className={`rounded-2xl p-6 border flex flex-col justify-between transition-all relative ${
-                        isGrowth
-                          ? 'bg-white border-2 border-[#EA580C] shadow-lg'
-                          : 'bg-white text-slate-800 border-slate-200/90 shadow-2xs hover:border-slate-300'
-                      }`}
+                      className={`rounded-2xl p-6 border flex flex-col justify-between transition-all relative ${isGrowth
+                        ? 'bg-white border-2 border-[#EA580C] shadow-lg'
+                        : 'bg-white text-slate-800 border-slate-200/90 shadow-2xs hover:border-slate-300'
+                        }`}
                     >
                       {isGrowth && (
                         <div className="absolute -top-3 right-5 bg-[#EA580C] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
@@ -708,11 +704,10 @@ export default function SubscriptionPage() {
                           type="button"
                           onClick={() => handleUpgrade(key)}
                           disabled={subscribing}
-                          className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                            isGrowth
-                              ? 'bg-[#EA580C] hover:bg-[#D94E00] text-white shadow-2xs'
-                              : 'bg-[#071F38] hover:bg-[#0D2C4D] text-white shadow-2xs'
-                          }`}
+                          className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${isGrowth
+                            ? 'bg-[#EA580C] hover:bg-[#D94E00] text-white shadow-2xs'
+                            : 'bg-[#071F38] hover:bg-[#0D2C4D] text-white shadow-2xs'
+                            }`}
                         >
                           Upgrade to {plan.name}
                         </button>

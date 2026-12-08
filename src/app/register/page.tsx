@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '@/i18n/context';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
+import { GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES } from '@/lib/categories/moduleConfig';
 
 const INDIAN_STATES = [
   'Andhra Pradesh',
@@ -39,16 +40,7 @@ const INDIAN_STATES = [
   'West Bengal',
 ];
 
-const TRADE_TYPES = [
-  'Retail & Wholesale',
-  'Electronics & Hardware',
-  'Garments & Apparel',
-  'FMCG & Kirana',
-  'Pharmacy & Healthcare',
-  'Automobile & Spare Parts',
-  'Building Materials & Steel',
-  'Services & Consulting',
-];
+const TRADE_TYPES = [...GENERAL_TRADE_TYPES, ...RESTAURANT_SUBCATEGORIES];
 
 function RegisterForm() {
   const router = useRouter();
@@ -384,11 +376,20 @@ function RegisterForm() {
                       onChange={handleChange}
                       className="block w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-xl text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
                     >
-                      {TRADE_TYPES.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
+                      <optgroup label="Retail, Trade &amp; Services">
+                        {GENERAL_TRADE_TYPES.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </optgroup>
+                      <optgroup label="Restaurant &amp; Food Business (Activates Restaurant POS)">
+                        {RESTAURANT_SUBCATEGORIES.map((t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        ))}
+                      </optgroup>
                     </select>
                   </div>
 

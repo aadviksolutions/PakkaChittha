@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireTenantAccess, AuthError } from '@/lib/auth/guards';
 import prisma from '@/lib/prisma';
+import { isRestaurantTradeType } from '@/lib/categories/moduleConfig';
 
 export async function GET() {
   try {
@@ -13,6 +14,7 @@ export async function GET() {
         name: true,
         legalName: true,
         tradeType: true,
+        businessCategory: true,
         gstin: true,
         city: true,
         state: true,
@@ -52,12 +54,18 @@ export async function PUT(request: Request) {
     const { business } = await requireTenantAccess(undefined, ['BUSINESS_OWNER']);
     const body = await request.json();
 
+    const newTradeType = body.tradeType !== undefined ? (body.tradeType ? String(body.tradeType).trim() : null) : undefined;
+    const newBusinessCategory = newTradeType !== undefined
+      ? (isRestaurantTradeType(newTradeType) ? 'RESTAURANT' : 'GENERAL')
+      : undefined;
+
     const updated = await prisma.business.update({
       where: { id: business.id },
       data: {
         name: body.name ? String(body.name).trim() : undefined,
         legalName: body.legalName ? String(body.legalName).trim() : null,
-        tradeType: body.tradeType ? String(body.tradeType).trim() : null,
+        tradeType: newTradeType,
+        businessCategory: newBusinessCategory,
         gstin: body.gstin ? String(body.gstin).trim().toUpperCase() : null,
         city: body.city ? String(body.city).trim() : null,
         state: body.state ? String(body.state).trim() : null,
@@ -76,6 +84,30 @@ export async function PUT(request: Request) {
         logoUrl: body.logoUrl !== undefined ? (body.logoUrl ? String(body.logoUrl) : null) : undefined,
       },
     });
+
+    if (newBusinessCategory === 'RESTAURANT') {
+      await prisma.restaurantConfig.upsert({
+        where: { businessId: business.id },
+        update: { subcategory: newTradeType || 'Restaurant' },
+        create: { businessId: business.id, subcategory: newTradeType || 'Restaurant' },
+      });
+      const existingStation = await prisma.kitchenStation.findFirst({
+        where: { businessId: business.id },
+      });
+      if (!existingStation) {
+        await prisma.kitchenStation.create({
+          data: { businessId: business.id, name: 'Main Kitchen', isDefault: true },
+        });
+      }
+      const existingFloor = await prisma.restaurantFloor.findFirst({
+        where: { businessId: business.id },
+      });
+      if (!existingFloor) {
+        await prisma.restaurantFloor.create({
+          data: { businessId: business.id, name: 'Main Dining', sortOrder: 0 },
+        });
+      }
+    }
 
     return NextResponse.json({ success: true, business: updated });
   } catch (error: unknown) {

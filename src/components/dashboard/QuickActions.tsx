@@ -82,42 +82,42 @@ export function QuickActions({ onTriggerAction }: QuickActionsProps) {
     },
     isAllowed('canManagePurchases')
       ? {
-          id: 'new_purchase',
-          label: t('dashboard.newPurchase'),
-          subtitle: 'Vendor bill',
-          icon: Truck,
-          primary: false,
-          color: 'indigo',
-          visible: true,
-        }
+        id: 'new_purchase',
+        label: t('dashboard.newPurchase'),
+        subtitle: 'Vendor bill',
+        icon: Truck,
+        primary: false,
+        color: 'indigo',
+        visible: true,
+      }
       : {
-          id: 'new_item',
-          label: t('dashboard.newItem'),
-          subtitle: 'Stock item',
-          icon: PackagePlus,
-          primary: false,
-          color: 'indigo',
-          visible: true,
-        },
+        id: 'new_item',
+        label: t('dashboard.newItem'),
+        subtitle: 'Stock item',
+        icon: PackagePlus,
+        primary: false,
+        color: 'indigo',
+        visible: true,
+      },
     isAllowed('canAdvancedReports')
       ? {
-          id: 'view_reports',
-          label: t('dashboard.viewReports'),
-          subtitle: 'Sales & GST',
-          icon: BarChart3,
-          primary: false,
-          color: 'navy',
-          visible: true,
-        }
+        id: 'view_reports',
+        label: t('dashboard.viewReports'),
+        subtitle: 'Sales & GST',
+        icon: BarChart3,
+        primary: false,
+        color: 'navy',
+        visible: true,
+      }
       : {
-          id: 'whatsapp_reminder',
-          label: t('dashboard.sendReminder'),
-          subtitle: 'WhatsApp link',
-          icon: MessageSquare,
-          primary: false,
-          color: 'teal',
-          visible: true,
-        },
+        id: 'whatsapp_reminder',
+        label: t('dashboard.sendReminder'),
+        subtitle: 'WhatsApp link',
+        icon: MessageSquare,
+        primary: false,
+        color: 'teal',
+        visible: true,
+      },
   ].filter((a) => a.visible);
 
   return (
@@ -142,33 +142,29 @@ export function QuickActions({ onTriggerAction }: QuickActionsProps) {
               key={act.id}
               type="button"
               onClick={() => onTriggerAction(act.id)}
-              className={`flex items-center sm:flex-col sm:items-start lg:flex-row lg:items-center gap-2 sm:gap-2.5 p-2.5 sm:p-3 rounded-xl border text-left transition-all group cursor-pointer min-h-[48px] active:scale-[0.98] ${
-                act.primary
-                  ? 'bg-[#159447] border-[#159447] text-white hover:bg-[#117638] shadow-sm'
-                  : 'bg-[#F8FAFC] border-[#DCE4EF] text-[#172B4D] hover:bg-white hover:border-[#1761A0] hover:shadow-2xs'
-              }`}
+              className={`flex items-center sm:flex-col sm:items-start lg:flex-row lg:items-center gap-2 sm:gap-2.5 p-2.5 sm:p-3 rounded-xl border text-left transition-all group cursor-pointer min-h-[48px] active:scale-[0.98] ${act.primary
+                ? 'bg-[#159447] border-[#159447] text-white hover:bg-[#117638] shadow-sm'
+                : 'bg-[#F8FAFC] border-[#DCE4EF] text-[#172B4D] hover:bg-white hover:border-[#1761A0] hover:shadow-2xs'
+                }`}
             >
               <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                  act.primary
-                    ? 'bg-white/20 text-white'
-                    : 'bg-white text-[#102A43] border border-[#DCE4EF] group-hover:text-[#1761A0] group-hover:border-[#1761A0]/30'
-                }`}
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${act.primary
+                  ? 'bg-white/20 text-white'
+                  : 'bg-white text-[#102A43] border border-[#DCE4EF] group-hover:text-[#1761A0] group-hover:border-[#1761A0]/30'
+                  }`}
               >
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0 flex-1">
                 <span
-                  className={`text-xs font-bold block leading-tight truncate ${
-                    act.primary ? 'text-white' : 'text-[#102A43]'
-                  }`}
+                  className={`text-xs font-bold block leading-tight truncate ${act.primary ? 'text-white' : 'text-[#102A43]'
+                    }`}
                 >
                   {act.label}
                 </span>
                 <span
-                  className={`text-[10px] block mt-0.5 truncate ${
-                    act.primary ? 'text-emerald-100' : 'text-[#64748B]'
-                  }`}
+                  className={`text-[10px] block mt-0.5 truncate ${act.primary ? 'text-emerald-100' : 'text-[#64748B]'
+                    }`}
                 >
                   {act.subtitle}
                 </span>

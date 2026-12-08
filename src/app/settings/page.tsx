@@ -20,11 +20,15 @@ import { useToast } from '@/context/ToastContext';
 import { UpiQrCode } from '@/components/shared/UpiQrCode';
 import { useTranslation } from '@/i18n/context';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
+import { useAuth } from '@/context/AuthContext';
+import { GENERAL_TRADE_TYPES, RESTAURANT_SUBCATEGORIES, isRestaurantTradeType } from '@/lib/categories/moduleConfig';
 
 interface BusinessSettings {
   id: string;
   name: string;
   legalName?: string | null;
+  tradeType?: string | null;
+  businessCategory?: string | null;
   gstin?: string | null;
   state: string;
   address?: string | null;
@@ -42,6 +46,7 @@ interface BusinessSettings {
 
 export default function SettingsPage() {
   const toast = useToast();
+  const { refreshSession } = useAuth();
   const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const qrInputRef = useRef<HTMLInputElement>(null);
@@ -54,6 +59,8 @@ export default function SettingsPage() {
     id: '',
     name: '',
     legalName: '',
+    tradeType: 'Retail & Wholesale',
+    businessCategory: 'GENERAL',
     gstin: '',
     state: 'Maharashtra (27)',
     address: '',
@@ -353,6 +360,7 @@ export default function SettingsPage() {
       }
 
       toast.success('Business settings and payment details saved successfully!');
+      await refreshSession();
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : 'Error saving settings');
     } finally {
@@ -486,6 +494,44 @@ export default function SettingsPage() {
                   placeholder="e.g. Acme Enterprise Private Limited"
                   className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white"
                 />
+              </div>
+
+              <div>
+                <label className="font-semibold text-slate-700 block mb-1">
+                  Business Category / Industry
+                </label>
+                <select
+                  value={settings.tradeType || 'Retail & Wholesale'}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setSettings({
+                      ...settings,
+                      tradeType: val,
+                      businessCategory: isRestaurantTradeType(val) ? 'RESTAURANT' : 'GENERAL',
+                    });
+                  }}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white"
+                >
+                  <optgroup label="Retail, Trade &amp; Services">
+                    {GENERAL_TRADE_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Restaurant &amp; Food Business (Activates Restaurant POS)">
+                    {RESTAURANT_SUBCATEGORIES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  {isRestaurantTradeType(settings.tradeType)
+                    ? 'Restaurant Mode Active: Tables, Menu, KOT/KDS, Recipes & QR Ordering will be enabled. Existing data is preserved.'
+                    : 'Standard Trade Mode: Standard GST billing, inventory & udhaar workspace. Historical restaurant data (if any) stays preserved.'}
+                </p>
               </div>
 
               <div>

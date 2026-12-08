@@ -12,6 +12,8 @@ import { GstOverviewCard } from '@/components/dashboard/GstOverviewCard';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from '@/i18n/context';
 import { useEntitlements } from '@/hooks/useEntitlements';
+import { useModuleConfig } from '@/hooks/useModuleConfig';
+import { RestaurantDashboardView } from '@/components/restaurant/RestaurantDashboardView';
 import { Shield, AlertTriangle, PlusCircle } from 'lucide-react';
 
 const SalesCollectionsChart = dynamic(
@@ -49,6 +51,7 @@ function DashboardContent() {
   const { t } = useTranslation();
   const { activeBusiness, user, loading } = useAuth();
   const { isFreeKhata, isAllowed, isSuperAdmin } = useEntitlements();
+  const moduleConfig = useModuleConfig();
   const searchParams = useSearchParams();
   const hasForbiddenError = searchParams.get('error') === 'forbidden_admin_access';
 
@@ -105,6 +108,11 @@ function DashboardContent() {
         <p className="text-[11px] text-slate-400 mt-1">Taking you to your household expenses and budget.</p>
       </div>
     );
+  }
+
+  // Centralized Category Activation: Restaurant businesses get dedicated Restaurant Dashboard
+  if (moduleConfig.isRestaurant) {
+    return <RestaurantDashboardView />;
   }
 
   return (

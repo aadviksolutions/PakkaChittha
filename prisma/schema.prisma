@@ -170,6 +170,7 @@ model Business {
   allowNegativeStock Boolean            @default(false)
   isDemo             Boolean            @default(false)
   logoUrl            String?
+  businessCategory   String             @default("GENERAL")
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
@@ -209,8 +210,22 @@ model Business {
   ledgers               Ledger[]
   vouchers              Voucher[]
   ledgerBalances        LedgerBalance[]
+  restaurantConfig      RestaurantConfig?
+  restaurantFloors      RestaurantFloor[]
+  restaurantTables      RestaurantTable[]
+  kitchenStations       KitchenStation[]
+  menuCategories        MenuCategory[]
+  menuItems             MenuItem[]
+  rawMaterials          RawMaterial[]
+  rawMaterialStocks     RawMaterialBranchStock[]
+  rawMaterialMovements  RawMaterialMovement[]
+  menuRecipeItems       MenuRecipeItem[]
+  restaurantOrders      RestaurantOrder[]
+  reservations          Reservation[]
+  restaurantCustomers   RestaurantCustomerProfile[]
 
   @@index([name])
+  @@index([businessCategory])
 }
 
 model BusinessMembership {
@@ -296,9 +311,16 @@ model Branch {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
-  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  sessions   Session[]
-  vouchers   Voucher[]
+  business              Business                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  sessions              Session[]
+  vouchers              Voucher[]
+  restaurantFloors      RestaurantFloor[]
+  restaurantTables      RestaurantTable[]
+  kitchenStations       KitchenStation[]
+  rawMaterialStocks     RawMaterialBranchStock[]
+  rawMaterialMovements  RawMaterialMovement[]
+  restaurantOrders      RestaurantOrder[]
+  reservations          Reservation[]
 
   @@unique([businessId, code])
   @@index([businessId])
@@ -511,6 +533,8 @@ model Customer {
   whatsAppLogs    WhatsAppMessageLog[]
   creditDebitNotes CreditDebitNote[]
   quotations      Quotation[]
+  restaurantOrders RestaurantOrder[]
+  restaurantProfile RestaurantCustomerProfile?
 
   @@index([businessId])
   @@index([name])
@@ -743,6 +767,7 @@ model Supplier {
   purchases       Purchase[]
   payments        SupplierPayment[]
   creditDebitNotes CreditDebitNote[]
+  rawMaterials    RawMaterial[]
 
   @@index([businessId])
   @@index([name])
@@ -2005,3 +2030,441 @@ model KhBookmark {
   @@index([articleId])
 }
 
+
+// ============================================================
+// RESTAURANT MANAGEMENT & POS MODULE
+// ============================================================
+
+enum DietaryType {
+  VEG
+  NON_VEG
+  EGG
+  VEGAN
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  CLEANING
+}
+
+enum RestaurantOrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+  ONLINE
+  COUNTER
+  QR_ORDER
+}
+
+enum RestaurantOrderStatus {
+  NEW
+  ACCEPTED
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+enum KotStatus {
+  PENDING
+  PREPARING
+  READY
+  SERVED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  WAITLIST
+}
+
+enum RawMaterialMovementType {
+  OPENING
+  PURCHASE
+  RECIPE_DEDUCTION
+  RECIPE_REVERSAL
+  WASTAGE
+  ADJUSTMENT
+  BRANCH_TRANSFER_IN
+  BRANCH_TRANSFER_OUT
+}
+
+model RestaurantConfig {
+  id                     String   @id @default(cuid())
+  businessId             String   @unique
+  subcategory            String   @default("Restaurant")
+  enableGst              Boolean  @default(false)
+  defaultGstRate         Float    @default(5)
+  isTaxInclusive         Boolean  @default(false)
+  enableServiceCharge    Boolean  @default(false)
+  serviceChargePercent   Float    @default(5)
+  enablePackagingCharge  Boolean  @default(false)
+  defaultPackagingCharge Float    @default(0)
+  qrOrderingEnabled      Boolean  @default(true)
+  qrRequireLogin         Boolean  @default(false)
+  qrPaymentMode          String   @default("PAY_AFTER_SERVICE") // PAY_AFTER_SERVICE | PAY_AT_COUNTER | ONLINE_PAYMENT
+  qrMenuVisible          Boolean  @default(true)
+  autoPrintKot           Boolean  @default(false)
+  kotPrefix              String   @default("KOT")
+  orderPrefix            String   @default("ORD")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  business               Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+model RestaurantFloor {
+  id         String            @id @default(cuid())
+  businessId String
+  branchId   String?
+  name       String
+  sortOrder  Int               @default(0)
+  isActive   Boolean           @default(true)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  business   Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch     Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  tables     RestaurantTable[]
+
+  @@index([businessId])
+  @@index([businessId, branchId])
+}
+
+model RestaurantTable {
+  id                 String           @id @default(cuid())
+  businessId         String
+  branchId           String?
+  floorId            String?
+  tableNumber        String
+  name               String?
+  capacity           Int              @default(4)
+  status             TableStatus      @default(AVAILABLE)
+  assignedWaiterId   String?
+  assignedWaiterName String?
+  qrToken            String           @unique @default(cuid())
+  posX               Int              @default(0)
+  posY               Int              @default(0)
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  business           Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch             Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  floor              RestaurantFloor? @relation(fields: [floorId], references: [id], onDelete: SetNull)
+  orders             RestaurantOrder[]
+  reservations       Reservation[]
+
+  @@unique([businessId, branchId, tableNumber])
+  @@index([businessId])
+  @@index([businessId, status])
+  @@index([qrToken])
+}
+
+model KitchenStation {
+  id             String           @id @default(cuid())
+  businessId     String
+  branchId       String?
+  name           String
+  printerName    String?
+  isDefault      Boolean          @default(false)
+  isActive       Boolean          @default(true)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  business       Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch         Branch?          @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  menuCategories MenuCategory[]
+  menuItems      MenuItem[]
+  orderItems     RestaurantOrderItem[]
+
+  @@index([businessId])
+}
+
+model MenuCategory {
+  id               String          @id @default(cuid())
+  businessId       String
+  name             String
+  description      String?
+  sortOrder        Int             @default(0)
+  kitchenStationId String?
+  isActive         Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  business         Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kitchenStation   KitchenStation? @relation(fields: [kitchenStationId], references: [id], onDelete: SetNull)
+  items            MenuItem[]
+
+  @@index([businessId])
+  @@index([businessId, sortOrder])
+}
+
+model MenuItem {
+  id                         String               @id @default(cuid())
+  businessId                 String
+  categoryId                 String?
+  kitchenStationId           String?
+  name                       String
+  shortCode                  String?
+  description                String?
+  imageUrl                   String?
+  dietaryType                DietaryType          @default(VEG)
+  sellingPrice               Float                @default(0)
+  costPrice                  Float                @default(0)
+  taxRate                    Float                @default(5)
+  hsnCode                    String?              @default("996331")
+  isAvailable                Boolean              @default(true)
+  isOutOfStock               Boolean              @default(false)
+  isCombo                    Boolean              @default(false)
+  seasonalPrice              Float?
+  seasonalStart              DateTime?
+  seasonalEnd                DateTime?
+  variants                   Json?                // [{ name: "Half", price: 140, costPrice: 60 }]
+  addons                     Json?                // [{ name: "Extra Cheese", price: 40 }]
+  comboItems                 Json?                // [{ menuItemId: "...", name: "...", qty: 1 }]
+  specialInstructionsAllowed Boolean              @default(true)
+  sortOrder                  Int                  @default(0)
+  isActive                   Boolean              @default(true)
+  createdAt                  DateTime             @default(now())
+  updatedAt                  DateTime             @updatedAt
+
+  business                   Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category                   MenuCategory?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  kitchenStation             KitchenStation?      @relation(fields: [kitchenStationId], references: [id], onDelete: SetNull)
+  recipeItems                MenuRecipeItem[]
+  orderItems                 RestaurantOrderItem[]
+
+  @@index([businessId])
+  @@index([businessId, categoryId])
+  @@index([businessId, isAvailable])
+}
+
+model RawMaterial {
+  id               String                   @id @default(cuid())
+  businessId       String
+  name             String
+  sku              String?
+  category         String                   @default("General")
+  baseUnit         String                   @default("g")       // g, ml, pcs
+  displayUnit      String                   @default("kg")      // kg, L, pcs
+  conversionFactor Float                    @default(1000)     // 1 displayUnit = conversionFactor baseUnits
+  currentStock     Float                    @default(0)        // Stored in baseUnit
+  lowStockAlert    Float                    @default(1000)     // Stored in baseUnit
+  costPerBaseUnit  Float                    @default(0)
+  expiryDate       DateTime?
+  supplierId       String?
+  isActive         Boolean                  @default(true)
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  business         Business                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  supplier         Supplier?                @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  branchStocks     RawMaterialBranchStock[]
+  movements        RawMaterialMovement[]
+  recipeItems      MenuRecipeItem[]
+
+  @@index([businessId])
+  @@index([businessId, name])
+}
+
+model RawMaterialBranchStock {
+  id            String      @id @default(cuid())
+  businessId    String
+  branchId      String
+  rawMaterialId String
+  currentStock  Float       @default(0)
+  lowStockAlert Float       @default(1000)
+  updatedAt     DateTime    @updatedAt
+
+  business      Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch        Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  rawMaterial   RawMaterial @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, rawMaterialId])
+  @@index([businessId, branchId])
+}
+
+model RawMaterialMovement {
+  id                String                  @id @default(cuid())
+  businessId        String
+  branchId          String?
+  rawMaterialId     String
+  type              RawMaterialMovementType
+  quantity          Float                   // Signed in baseUnit
+  previousStock     Float
+  newStock          Float
+  sourceOrderId     String?
+  sourceOrderItemId String?
+  reason            String?
+  actorName         String?
+  createdAt         DateTime                @default(now())
+
+  business          Business                @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch            Branch?                 @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  rawMaterial       RawMaterial             @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, rawMaterialId])
+  @@index([sourceOrderId])
+  @@index([sourceOrderItemId])
+  @@index([createdAt])
+}
+
+model MenuRecipeItem {
+  id               String      @id @default(cuid())
+  businessId       String
+  menuItemId       String
+  variantName      String?
+  rawMaterialId    String
+  quantityRequired Float       // In rawMaterial.baseUnit
+  unit             String      @default("g")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  business         Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  menuItem         MenuItem    @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  rawMaterial      RawMaterial @relation(fields: [rawMaterialId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, menuItemId])
+  @@index([rawMaterialId])
+}
+
+model RestaurantOrder {
+  id                  String                @id @default(cuid())
+  businessId          String
+  branchId            String?
+  orderNumber         String
+  orderType           RestaurantOrderType   @default(DINE_IN)
+  status              RestaurantOrderStatus @default(NEW)
+  tableId             String?
+  mergedTableIds      String[]              @default([])
+  waiterId            String?
+  waiterName          String?
+  customerId          String?
+  customerName        String?
+  customerMobile      String?
+  guestCount          Int                   @default(1)
+  subtotal            Float                 @default(0)
+  discountAmount      Float                 @default(0)
+  discountType        String                @default("AMOUNT")
+  serviceCharge       Float                 @default(0)
+  packagingCharge     Float                 @default(0)
+  taxTotal            Float                 @default(0)
+  cgstTotal           Float                 @default(0)
+  sgstTotal           Float                 @default(0)
+  igstTotal           Float                 @default(0)
+  total               Float                 @default(0)
+  paidAmount          Float                 @default(0)
+  balanceDue          Float                 @default(0)
+  paymentMethod       String?
+  paymentSplits       Json?                 // [{ method: "CASH" | "UPI" | "CARD" | "BANK_TRANSFER", amount: 500, reference?: "" }]
+  invoiceId           String?
+  notes               String?
+  isPriority          Boolean               @default(false)
+  isQrOrder           Boolean               @default(false)
+  qrPaymentPreference String?
+  inventoryDeducted   Boolean               @default(false)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  completedAt         DateTime?
+  cancelledAt         DateTime?
+  cancelReason        String?
+
+  business            Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch              Branch?               @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  table               RestaurantTable?      @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  customer            Customer?             @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items               RestaurantOrderItem[]
+
+  @@unique([businessId, orderNumber])
+  @@index([businessId, status])
+  @@index([businessId, createdAt(sort: Desc)])
+  @@index([businessId, branchId])
+  @@index([tableId])
+}
+
+model RestaurantOrderItem {
+  id                  String          @id @default(cuid())
+  orderId             String
+  menuItemId          String?
+  name                String
+  variantName         String?
+  addons              Json?
+  quantity            Float           @default(1)
+  unitPrice           Float           @default(0)
+  addonsTotal         Float           @default(0)
+  taxRate             Float           @default(0)
+  taxAmount           Float           @default(0)
+  lineTotal           Float           @default(0)
+  specialInstructions String?
+  kitchenStationId    String?
+  kotNumber           String?
+  kotStatus           KotStatus       @default(PENDING)
+  kotSentAt           DateTime?
+  readyAt             DateTime?
+  servedAt            DateTime?
+  isCancelled         Boolean         @default(false)
+  cancelReason        String?
+  inventoryDeducted   Boolean         @default(false)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  order               RestaurantOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem            MenuItem?       @relation(fields: [menuItemId], references: [id], onDelete: SetNull)
+  kitchenStation      KitchenStation? @relation(fields: [kitchenStationId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([kotStatus])
+  @@index([kitchenStationId])
+}
+
+model Reservation {
+  id              String            @id @default(cuid())
+  businessId      String
+  branchId        String?
+  tableId         String?
+  customerName    String
+  customerMobile  String
+  customerEmail   String?
+  reservationDate DateTime
+  timeSlot        String
+  guestCount      Int               @default(2)
+  status          ReservationStatus @default(CONFIRMED)
+  notes           String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  business        Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  branch          Branch?           @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  table           RestaurantTable?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, reservationDate])
+  @@index([businessId, status])
+}
+
+model RestaurantCustomerProfile {
+  id             String    @id @default(cuid())
+  businessId     String
+  customerId     String    @unique
+  loyaltyPoints  Int       @default(0)
+  membershipTier String    @default("STANDARD") // STANDARD | SILVER | GOLD | VIP
+  preferences    String?
+  lastFeedback   String?
+  lastRating     Int?
+  totalOrders    Int       @default(0)
+  totalSpent     Float     @default(0)
+  updatedAt      DateTime  @updatedAt
+
+  business       Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer       Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+}

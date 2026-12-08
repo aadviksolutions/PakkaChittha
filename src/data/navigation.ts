@@ -175,6 +175,155 @@ export const BUSINESS_NAVIGATION_ITEMS: NavigationItem[] = [
 ];
 
 /**
+ * Restaurant Management & POS Navigation:
+ * Strictly activated ONLY when active business category === 'RESTAURANT'.
+ */
+export const RESTAURANT_NAVIGATION_ITEMS: NavigationItem[] = [
+  {
+    id: 'restaurant-dashboard',
+    name: 'Restaurant Overview',
+    href: '/',
+    iconName: 'LayoutDashboard',
+    description: 'Live tables, kitchen orders, sales & profit metrics',
+  },
+  {
+    id: 'restaurant-pos',
+    name: 'Quick POS & Orders',
+    href: '/restaurant/pos',
+    iconName: 'UtensilsCrossed',
+    badge: 'POS',
+    badgeColor: 'emerald',
+    description: 'Dine-in, Takeaway, Delivery billing & KOT dispatch',
+  },
+  {
+    id: 'restaurant-tables',
+    name: 'Tables & Floor Plan',
+    href: '/restaurant/tables',
+    iconName: 'LayoutGrid',
+    description: 'Floors, table status, waiter assignment, merge & transfer',
+  },
+  {
+    id: 'restaurant-kds',
+    name: 'Kitchen Display (KDS)',
+    href: '/restaurant/kds',
+    iconName: 'ChefHat',
+    badge: 'Live',
+    badgeColor: 'blue',
+    description: 'Real-time KOT queue, prep timers & station routing',
+  },
+  {
+    id: 'restaurant-menu',
+    name: 'Menu & Combos',
+    href: '/restaurant/menu',
+    iconName: 'BookOpen',
+    description: 'Categories, Veg/Non-Veg items, variants, add-ons & Excel import',
+  },
+  {
+    id: 'restaurant-recipes',
+    name: 'Recipes & Raw Stock',
+    href: '/restaurant/recipes',
+    iconName: 'Package',
+    description: 'Raw materials, unit conversion, recipes & wastage tracking',
+  },
+  {
+    id: 'restaurant-reservations',
+    name: 'Reservations',
+    href: '/restaurant/reservations',
+    iconName: 'Calendar',
+    description: 'Table bookings, calendar & waitlist management',
+  },
+  {
+    id: 'restaurant-qr',
+    name: 'QR Table Ordering',
+    href: '/restaurant/qr-ordering',
+    iconName: 'QrCode',
+    badge: 'QR',
+    badgeColor: 'emerald',
+    description: 'Generate table QR codes & configure digital self-ordering',
+  },
+  {
+    id: 'restaurant-reports',
+    name: 'Restaurant Reports',
+    href: '/restaurant/reports',
+    iconName: 'BarChart3',
+    badge: 'Analytics',
+    badgeColor: 'blue',
+    description: 'Item sales, table sales, waiter/kitchen metrics & food costing',
+  },
+  {
+    id: 'invoices',
+    name: 'Billing & Invoices',
+    href: '/invoices',
+    iconName: 'FileText',
+    badge: 'GST',
+    badgeColor: 'blue',
+    description: 'Tax invoices, credit/debit notes & settlement records',
+  },
+  {
+    id: 'customers',
+    name: 'Customers & Loyalty',
+    href: '/customers',
+    iconName: 'Users',
+    description: 'Guest directory, preferences, loyalty & udhaar',
+  },
+  {
+    id: 'purchases',
+    name: 'Purchases',
+    href: '/purchases',
+    iconName: 'Truck',
+    description: 'Supplier bills & ingredient procurement',
+  },
+  {
+    id: 'suppliers',
+    name: 'Suppliers',
+    href: '/suppliers',
+    iconName: 'Store',
+    description: 'Vendor directory and payment tracking',
+  },
+  {
+    id: 'expenses',
+    name: 'Expenses',
+    href: '/expenses',
+    iconName: 'Receipt',
+    description: 'Gas, electricity, staff & kitchen petty cash',
+  },
+  {
+    id: 'staff',
+    name: 'Staff & Roles',
+    href: '/staff',
+    iconName: 'ShieldCheck',
+    badge: 'Roles',
+    badgeColor: 'blue',
+    description: 'Waiters, cashiers, kitchen staff & role permissions',
+  },
+  {
+    id: 'printer-settings',
+    name: 'Printer Settings',
+    href: '/settings/printer',
+    iconName: 'Printer',
+    badge: 'Thermal',
+    badgeColor: 'emerald',
+    description: 'Bluetooth thermal KOT & bill printer setup',
+  },
+  {
+    id: 'settings',
+    name: 'Restaurant Settings',
+    href: '/settings',
+    iconName: 'Settings',
+    description: 'Restaurant profile, tax, service charge & branding',
+  },
+  {
+    id: 'subscription',
+    name: 'Subscription',
+    href: '/subscription',
+    iconName: 'Crown',
+    badge: 'Pro',
+    badgeColor: 'amber',
+    description: 'Workspace subscription plan, renewal & branch limits',
+  },
+];
+
+/**
  * PakkaChittha Ghar Kharcha (Household Mode) Navigation:
  * Dedicated navigation for users managing household finances, budgets, and family collaboration.
  */

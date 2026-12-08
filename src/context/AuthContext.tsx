@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { ErpRole } from '@/lib/rbac/roles';
+import type { RestaurantPlatformControl } from '@/lib/categories/moduleConfig';
 
 export interface AuthUser {
   id: string;
@@ -18,6 +19,7 @@ export interface ActiveBusiness {
   name: string;
   legalName: string | null;
   tradeType: string | null;
+  businessCategory?: string | null;
   gstin: string | null;
   city: string | null;
   state: string | null;
@@ -82,6 +84,7 @@ interface AuthContextType {
   user: AuthUser | null;
   activeBusiness: ActiveBusiness | null;
   memberships: AuthMembershipItem[];
+  restaurantControl?: RestaurantPlatformControl | null;
   loading: boolean;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -106,6 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [activeBusiness, setActiveBusiness] = useState<ActiveBusiness | null>(null);
   const [memberships, setMemberships] = useState<AuthMembershipItem[]>([]);
+  const [restaurantControl, setRestaurantControl] = useState<RestaurantPlatformControl | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchSession = useCallback(async () => {
@@ -117,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(data.user);
           setActiveBusiness(data.activeBusiness);
           setMemberships(data.memberships || []);
+          setRestaurantControl(data.restaurantControl || null);
           try {
             sessionStorage.setItem(
               'pk_auth_cache',
@@ -124,6 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 user: data.user,
                 activeBusiness: data.activeBusiness,
                 memberships: data.memberships || [],
+                restaurantControl: data.restaurantControl || null,
               })
             );
           } catch {}
@@ -157,6 +163,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(parsed.user);
           setActiveBusiness(parsed.activeBusiness);
           setMemberships(parsed.memberships || []);
+          setRestaurantControl(parsed.restaurantControl || null);
           setLoading(false);
         }
       }
@@ -170,6 +177,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUser(data.user);
           setActiveBusiness(data.activeBusiness);
           setMemberships(data.memberships || []);
+          setRestaurantControl(data.restaurantControl || null);
           try {
             sessionStorage.setItem(
               'pk_auth_cache',
@@ -177,6 +185,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 user: data.user,
                 activeBusiness: data.activeBusiness,
                 memberships: data.memberships || [],
+                restaurantControl: data.restaurantControl || null,
               })
             );
           } catch {}
@@ -247,6 +256,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         activeBusiness,
         memberships,
+        restaurantControl,
         loading,
         logout,
         refreshSession: fetchSession,

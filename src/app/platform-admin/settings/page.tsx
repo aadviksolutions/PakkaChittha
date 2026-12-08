@@ -16,7 +16,9 @@ import {
   Clock,
   Shield,
   Loader2,
+  UtensilsCrossed,
 } from 'lucide-react';
+import { RESTAURANT_SUBCATEGORIES } from '@/lib/categories/moduleConfig';
 
 interface PlatformConfig {
   platformName: string;
@@ -53,10 +55,47 @@ export default function PlatformAdminSettingsPage() {
   const [settingPin, setSettingPin] = useState(false);
   const [pinMessage, setPinMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // Restaurant Module Super Admin Controls
+  const [restControl, setRestControl] = useState<{
+    restaurantModuleEnabled: boolean;
+    enabledSubcategories: string[];
+    enabledPlans: string[];
+  } | null>(null);
+  const [restBusinesses, setRestBusinesses] = useState<any[]>([]);
+
   useEffect(() => {
     fetchSettings();
     fetchPinStatus();
+    fetchRestaurantAdminData();
   }, []);
+
+  const fetchRestaurantAdminData = async () => {
+    try {
+      const res = await fetch('/api/platform-admin/restaurant');
+      const json = await res.json();
+      if (json.success) {
+        setRestControl(json.control);
+        setRestBusinesses(json.businesses || []);
+      }
+    } catch {}
+  };
+
+  const handleUpdateRestaurantControl = async (patch: any) => {
+    try {
+      const res = await fetch('/api/platform-admin/restaurant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setRestControl(json.control);
+        toast.success('Restaurant module control updated!');
+      }
+    } catch {
+      toast.error('Failed to update restaurant control');
+    }
+  };
 
   const fetchPinStatus = async () => {
     try {
@@ -498,6 +537,125 @@ export default function PlatformAdminSettingsPage() {
             </div>
           </form>
         </div>
+
+        {/* 6. RESTAURANT MODULE SUPER ADMIN CONTROLS & MONITORING */}
+        {restControl && (
+          <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <UtensilsCrossed className="w-5 h-5 text-[#173653]" />
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Restaurant Management Module Control &amp; Plan Access
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Enable/disable Restaurant POS globally, configure subcategories, plan access, and monitor restaurant tenants.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  handleUpdateRestaurantControl({
+                    restaurantModuleEnabled: !restControl.restaurantModuleEnabled,
+                  })
+                }
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${
+                  restControl.restaurantModuleEnabled
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-slate-200 text-slate-700'
+                }`}
+              >
+                {restControl.restaurantModuleEnabled ? 'ENABLED' : 'DISABLED'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <p className="font-bold text-slate-800">Allowed Restaurant Subcategories</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {RESTAURANT_SUBCATEGORIES.map((sub) => {
+                    const active = restControl.enabledSubcategories.includes(sub);
+                    return (
+                      <button
+                        key={sub}
+                        type="button"
+                        onClick={() => {
+                          const next = active
+                            ? restControl.enabledSubcategories.filter((s) => s !== sub)
+                            : [...restControl.enabledSubcategories, sub];
+                          handleUpdateRestaurantControl({ enabledSubcategories: next });
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] border cursor-pointer ${
+                          active
+                            ? 'bg-[#173653] text-white border-[#173653]'
+                            : 'bg-white text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {sub}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <p className="font-bold text-slate-800">Plan-Based Module Access</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {['FREE_TRIAL', 'STARTER', 'GROWTH_PRO', 'ENTERPRISE'].map((plan) => {
+                    const active = restControl.enabledPlans.includes(plan);
+                    return (
+                      <button
+                        key={plan}
+                        type="button"
+                        onClick={() => {
+                          const next = active
+                            ? restControl.enabledPlans.filter((p) => p !== plan)
+                            : [...restControl.enabledPlans, plan];
+                          handleUpdateRestaurantControl({ enabledPlans: next });
+                        }}
+                        className={`px-2.5 py-1 rounded-lg font-semibold text-[11px] border cursor-pointer ${
+                          active
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-white text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {plan}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {restBusinesses.length > 0 && (
+              <div className="border border-slate-200 rounded-xl overflow-hidden">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th className="p-2.5">Restaurant</th>
+                      <th className="p-2.5">Subcategory</th>
+                      <th className="p-2.5">Plan</th>
+                      <th className="p-2.5">Branches / Tables</th>
+                      <th className="p-2.5 text-right">Orders</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {restBusinesses.map((rb) => (
+                      <tr key={rb.id}>
+                        <td className="p-2.5 font-bold text-slate-900">{rb.name} ({rb.city})</td>
+                        <td className="p-2.5">{rb.subcategory}</td>
+                        <td className="p-2.5">{rb.plan}</td>
+                        <td className="p-2.5">{rb.branchCount} branches • {rb.tablesCount} tables</td>
+                        <td className="p-2.5 text-right font-bold">{rb.ordersCount}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

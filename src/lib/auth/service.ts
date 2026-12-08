@@ -8,6 +8,8 @@ import {
   SubscriptionStatus,
 } from '@prisma/client';
 
+import { isRestaurantTradeType } from '@/lib/categories/moduleConfig';
+
 export interface RegisterBusinessOwnerInput {
   name: string;
   email: string;
@@ -82,11 +84,15 @@ export async function registerBusinessOwner(input: RegisterBusinessOwnerInput) {
     });
 
     // 2. Create Business Workspace
+    const resolvedTradeType = input.tradeType?.trim() || 'Retail & Wholesale';
+    const resolvedCategory = isRestaurantTradeType(resolvedTradeType) ? 'RESTAURANT' : 'GENERAL';
+
     const business = await tx.business.create({
       data: {
         name: trimmedBizName,
         legalName: input.legalName?.trim() || trimmedBizName,
-        tradeType: input.tradeType?.trim() || 'Retail & Wholesale',
+        tradeType: resolvedTradeType,
+        businessCategory: resolvedCategory,
         gstin: input.gstin?.trim().toUpperCase() || null,
         city: input.city?.trim() || 'Raipur',
         state: input.state?.trim() || 'Chhattisgarh',
@@ -95,6 +101,29 @@ export async function registerBusinessOwner(input: RegisterBusinessOwnerInput) {
         currency: 'INR',
       },
     });
+
+    if (resolvedCategory === 'RESTAURANT') {
+      await tx.restaurantConfig.create({
+        data: {
+          businessId: business.id,
+          subcategory: resolvedTradeType,
+        },
+      });
+      await tx.kitchenStation.create({
+        data: {
+          businessId: business.id,
+          name: 'Main Kitchen',
+          isDefault: true,
+        },
+      });
+      await tx.restaurantFloor.create({
+        data: {
+          businessId: business.id,
+          name: 'Main Dining',
+          sortOrder: 0,
+        },
+      });
+    }
 
     // 3. Link Membership as BUSINESS_OWNER
     const membership = await tx.businessMembership.create({

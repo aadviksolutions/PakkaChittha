@@ -61,6 +61,7 @@ export interface ActiveBusinessWorkspace {
   name: string;
   legalName: string | null;
   tradeType: string | null;
+  businessCategory: string;
   gstin: string | null;
   city: string | null;
   state: string | null;
@@ -138,6 +139,7 @@ export function buildActiveWorkspacePayload(params: {
     name: string;
     legalName: string | null;
     tradeType: string | null;
+    businessCategory?: string | null;
     gstin: string | null;
     city: string | null;
     state: string | null;
@@ -264,6 +266,7 @@ export function buildActiveWorkspacePayload(params: {
     name: biz.name,
     legalName: biz.legalName,
     tradeType: biz.tradeType,
+    businessCategory: biz.businessCategory || 'GENERAL',
     gstin: biz.gstin,
     city: biz.city,
     state: biz.state,
