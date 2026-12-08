@@ -13,6 +13,22 @@ export interface PrinterConfig {
   autoCut: boolean;
   copies: number;
   printLogo: boolean;
+  logoUrl?: string;
+  customBusinessName?: string;
+  tagline?: string;
+  address?: string;
+  phone?: string;
+  gstin?: string;
+  fssaiNumber?: string;
+  websiteOrEmail?: string;
+  headerNote?: string;
+  footerText?: string;
+  upiId?: string;
+  showAddress: boolean;
+  showPhone: boolean;
+  showGstin: boolean;
+  showFssai: boolean;
+  showTaxBreakdown: boolean;
   printQr: boolean;
 }
 
@@ -21,6 +37,22 @@ export const DEFAULT_PRINTER_CONFIG: PrinterConfig = {
   autoCut: true,
   copies: 1,
   printLogo: true,
+  logoUrl: '',
+  customBusinessName: '',
+  tagline: '',
+  address: '',
+  phone: '',
+  gstin: '',
+  fssaiNumber: '',
+  websiteOrEmail: '',
+  headerNote: '',
+  footerText: 'Thank you! Visit again.',
+  upiId: '',
+  showAddress: true,
+  showPhone: true,
+  showGstin: true,
+  showFssai: true,
+  showTaxBreakdown: true,
   printQr: true,
 };
 
@@ -311,12 +343,17 @@ export class EscPosBuilder {
 }
 
 /**
- * Builds test receipt bytes for ESC/POS verification
+ * Builds test receipt bytes for ESC/POS verification using saved PrinterConfig
  */
 export function buildTestReceiptBytes(
   businessName = 'PakkaChittha Store',
-  paperWidth: PaperWidth = '58mm'
+  paperWidth: PaperWidth = '58mm',
+  customConfig?: Partial<PrinterConfig>
 ): Uint8Array {
+  const cfg = { ...getSavedPrinterConfig(), ...customConfig };
+  const effectiveWidth = cfg.paperWidth || paperWidth;
+  const displayTitle = (cfg.customBusinessName?.trim() || businessName).slice(0, effectiveWidth === '80mm' ? 36 : 24);
+
   const now = new Date();
   const dateStr = now.toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -328,21 +365,29 @@ export function buildTestReceiptBytes(
     minute: '2-digit',
   });
 
-  const builder = new EscPosBuilder(paperWidth);
+  const builder = new EscPosBuilder(effectiveWidth);
 
   builder
     .alignCenter()
     .bold(true)
     .doubleSize(true)
-    .line(businessName.slice(0, 24))
+    .line(displayTitle)
     .doubleSize(false)
-    .bold(false)
+    .bold(false);
+
+  if (cfg.tagline?.trim()) builder.line(cfg.tagline.trim());
+  if (cfg.showAddress && cfg.address?.trim()) builder.line(cfg.address.trim());
+  if (cfg.showPhone && cfg.phone?.trim()) builder.line(`Tel: ${cfg.phone.trim()}`);
+  if (cfg.showGstin && cfg.gstin?.trim()) builder.line(`GSTIN: ${cfg.gstin.trim()}`);
+  if (cfg.showFssai && cfg.fssaiNumber?.trim()) builder.line(`FSSAI: ${cfg.fssaiNumber.trim()}`);
+  if (cfg.headerNote?.trim()) builder.line(cfg.headerNote.trim());
+
+  builder
     .line('TEST THERMAL RECEIPT')
-    .line('PakkaChittha Bluetooth Printer')
     .divider('=')
     .alignLeft()
     .twoColumns('Date:', `${dateStr} ${timeStr}`)
-    .twoColumns('Printer Mode:', `${paperWidth} Thermal ESC/POS`)
+    .twoColumns('Printer Mode:', `${effectiveWidth} Thermal ESC/POS`)
     .twoColumns('Status:', 'CONNECTED & VERIFIED')
     .divider('-')
     .alignLeft()
@@ -353,19 +398,28 @@ export function buildTestReceiptBytes(
     .twoColumns('Sample Product A (1x)', 'Rs.150.00')
     .twoColumns('Sample Product B (2x)', 'Rs.350.00')
     .divider('-')
-    .twoColumns('Subtotal:', 'Rs.500.00')
-    .twoColumns('CGST (9%):', 'Rs.45.00')
-    .twoColumns('SGST (9%):', 'Rs.45.00')
+    .twoColumns('Subtotal:', 'Rs.500.00');
+
+  if (cfg.showTaxBreakdown) {
+    builder
+      .twoColumns('CGST (2.5%):', 'Rs.12.50')
+      .twoColumns('SGST (2.5%):', 'Rs.12.50');
+  }
+
+  builder
     .divider('=')
     .bold(true)
-    .twoColumns('GRAND TOTAL:', 'Rs.590.00')
+    .twoColumns('GRAND TOTAL:', cfg.showTaxBreakdown ? 'Rs.525.00' : 'Rs.500.00')
     .bold(false)
     .divider('=')
-    .alignCenter()
-    .line('Printer Connection Successful!')
-    .line('www.pakkachittha.com')
-    .feed(3)
-    .cut();
+    .alignCenter();
+
+  if (cfg.footerText?.trim()) builder.line(cfg.footerText.trim());
+  if (cfg.websiteOrEmail?.trim()) builder.line(cfg.websiteOrEmail.trim());
+  if (cfg.printQr && cfg.upiId?.trim()) builder.line(`UPI: ${cfg.upiId.trim()}`);
+
+  builder.feed(3);
+  if (cfg.autoCut) builder.cut();
 
   return builder.build();
 }
