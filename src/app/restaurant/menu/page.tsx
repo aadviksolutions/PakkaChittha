@@ -5,6 +5,7 @@ import {
   BookOpen,
   Plus,
   Upload,
+  Download,
   Edit2,
   Trash2,
   X,
@@ -136,6 +137,25 @@ export default function RestaurantMenuPage() {
     loadMenu();
   };
 
+  const handleDownloadCsvTemplate = () => {
+    const csvContent = [
+      'Name,Category,DietaryType,SellingPrice,CostPrice,TaxRate',
+      'Paneer Butter Masala,Main Course,VEG,260,95,5',
+      'Chicken Biryani,Biryani & Rice,NON_VEG,320,120,5',
+      'Masala Chai,Beverages,VEG,30,10,5',
+      'Egg Curry,Main Course,EGG,180,65,5',
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'PakkaChittha_Menu_Bulk_Template.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success('Menu CSV template downloaded!');
+  };
+
   const handleBulkCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -170,6 +190,8 @@ export default function RestaurantMenuPage() {
       }
     } catch {
       toast.error('Failed to import menu file');
+    } finally {
+      e.target.value = '';
     }
   };
 
@@ -211,6 +233,15 @@ export default function RestaurantMenuPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <input ref={fileInputRef} type="file" accept=".csv" onChange={handleBulkCsvUpload} className="hidden" />
+            <button
+              type="button"
+              onClick={handleDownloadCsvTemplate}
+              className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-[#173653] hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+              title="Download sample CSV format for bulk menu upload"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Download CSV Format</span>
+            </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
