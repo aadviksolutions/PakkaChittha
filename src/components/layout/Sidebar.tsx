@@ -461,6 +461,14 @@ export function Sidebar({
                   {group.items.map((item: NavigationItem) => {
                     const Icon = ICON_MAP[item.iconName] || LayoutDashboard;
                     const itemPath = item.href.split('?')[0];
+                    const hasMoreSpecificMatch = group.items.some((other: NavigationItem) => {
+                      if (other.id === item.id) return false;
+                      const otherPath = other.href.split('?')[0];
+                      return (
+                        otherPath.length > itemPath.length &&
+                        (pathname === otherPath || pathname.startsWith(otherPath + '/'))
+                      );
+                    });
                     const isActive =
                       itemPath === '/'
                         ? pathname === '/'
@@ -470,7 +478,8 @@ export function Sidebar({
                             ? pathname === '/accountant'
                             : item.id === 'acc-branches'
                               ? false
-                              : pathname === itemPath || pathname.startsWith(itemPath + '/');
+                              : !hasMoreSpecificMatch &&
+                                (pathname === itemPath || pathname.startsWith(itemPath + '/'));
 
                     return (
                       <Link

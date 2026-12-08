@@ -135,10 +135,13 @@ export async function GET(request: NextRequest) {
 
     // Determine final destination based on requested mode, user type, and redirect path
     let finalDestination = targetRedirect;
-    if (!finalDestination || finalDestination === '/' || finalDestination === '/select-mode' || finalDestination === '/login') {
-      if (authResult.user.platformRole === 'SUPER_ADMIN') {
-        finalDestination = '/platform-admin';
-      } else if (authResult.household && !authResult.business) {
+    if (authResult.user.platformRole === 'SUPER_ADMIN') {
+      finalDestination = '/platform-admin';
+    } else if (authResult.isNewUser || !(authResult.user as { phone?: string | null }).phone) {
+      // Mandatory profile completion (mobile number, business name, business category) for new/incomplete signups
+      finalDestination = '/complete-profile';
+    } else if (!finalDestination || finalDestination === '/' || finalDestination === '/select-mode' || finalDestination === '/login') {
+      if (authResult.household && !authResult.business) {
         finalDestination = '/ghar-kharcha';
       } else if (authResult.business?.plan === SubscriptionPlan.FREE_KHATA) {
         finalDestination = '/free-khata';

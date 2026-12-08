@@ -368,10 +368,11 @@ function RegisterForm() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Industry / Trade Category
+                      Industry / Trade Category *
                     </label>
                     <select
                       name="tradeType"
+                      required
                       value={formData.tradeType}
                       onChange={handleChange}
                       className="block w-full px-3 py-2 text-xs bg-slate-950 border border-slate-700/80 rounded-xl text-slate-100 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"
@@ -542,11 +543,13 @@ function RegisterForm() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Phone Number <span className="text-slate-500 font-normal">(Optional)</span>
+                    Mobile Number *
                   </label>
                   <input
                     name="phone"
                     type="tel"
+                    required
+                    minLength={10}
                     value={formData.phone}
                     onChange={handleChange}
                     placeholder="+91 98765 43210"

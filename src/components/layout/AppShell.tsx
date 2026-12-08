@@ -36,6 +36,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   const isAuthPage =
     pathname === '/login' ||
     pathname === '/register' ||
+    pathname === '/complete-profile' ||
     pathname === '/select-mode' ||
     pathname === '/welcome' ||
     pathname.endsWith('/print') ||
@@ -86,6 +87,19 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   const isExpired = Boolean(sub?.isExpired || sub?.status === 'EXPIRED' || sub?.status === 'SUSPENDED');
   const isGharKharcha = pathname.startsWith('/ghar-kharcha');
   const isLocked = !isSuperAdmin && !isFreeKhata && !isGharKharcha && isTrial && isExpired && pathname !== '/subscription';
+  const needsProfileCompletion =
+    !authLoading &&
+    Boolean(user) &&
+    !user?.email?.startsWith('demo@') &&
+    !isSuperAdmin &&
+    !user?.phone &&
+    !pathname.startsWith('/complete-profile');
+
+  React.useEffect(() => {
+    if (needsProfileCompletion && typeof window !== 'undefined') {
+      window.location.href = '/complete-profile';
+    }
+  }, [needsProfileCompletion]);
 
   return (
     <div className="min-h-screen bg-[var(--pc-app-bg)] print:bg-white flex flex-col overflow-x-hidden font-sans text-[#172B4D] selection:bg-[#EBF3FA] transition-colors duration-300">

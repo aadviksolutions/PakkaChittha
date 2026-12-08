@@ -42,6 +42,8 @@ export async function registerBusinessOwner(input: RegisterBusinessOwnerInput) {
   const normalizedEmail = input.email?.trim().toLowerCase();
   const trimmedName = input.name?.trim();
   const trimmedBizName = input.businessName?.trim();
+  const trimmedPhone = input.phone?.trim();
+  const trimmedTradeType = input.tradeType?.trim();
 
   if (!normalizedEmail || !normalizedEmail.includes('@')) {
     throw new Error('Please provide a valid email address.');
@@ -51,8 +53,16 @@ export async function registerBusinessOwner(input: RegisterBusinessOwnerInput) {
     throw new Error('Full name must be at least 2 characters.');
   }
 
+  if (!trimmedPhone || trimmedPhone.replace(/\D/g, '').length < 10) {
+    throw new Error('Please provide a valid 10-digit mobile number.');
+  }
+
   if (!trimmedBizName || trimmedBizName.length < 2) {
     throw new Error('Business name must be at least 2 characters.');
+  }
+
+  if (!trimmedTradeType) {
+    throw new Error('Please select your business category.');
   }
 
   if (!input.password || input.password.length < 8) {
