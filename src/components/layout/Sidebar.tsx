@@ -340,12 +340,12 @@ export function Sidebar({
 
       {/* Sidebar Container (strictly above mobile backdrop z-[55] and bottom nav z-40) */}
       <aside
-        className={`print:hidden fixed top-0 bottom-0 left-0 z-[60] bg-[#071D35] border-r border-[#102A43] text-white flex flex-col overflow-hidden transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${
+        className={`print:hidden fixed top-0 bottom-0 left-0 z-[60] bg-[var(--pc-sidebar-bg)] border-r border-[var(--pc-sidebar-border)] text-white flex flex-col overflow-hidden transition-[width,transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         } ${isCollapsed ? 'lg:w-20 shadow-[4px_0_24px_-8px_rgba(7,29,53,0.45)]' : 'lg:w-64 w-[85vw] max-w-[300px] shadow-[4px_0_20px_-10px_rgba(7,29,53,0.3)]'}`}
       >
         {/* Brand Header */}
-        <div className={`h-16 flex items-center border-b border-[#102A43] bg-[#071D35] shrink-0 ${
+        <div className={`h-16 flex items-center border-b border-[var(--pc-sidebar-border)] bg-[var(--pc-sidebar-bg)] shrink-0 transition-colors duration-300 ${
           isCollapsed ? 'px-2 justify-center gap-1' : 'px-4 justify-between'
         }`}>
           <Link
@@ -482,7 +482,7 @@ export function Sidebar({
                           isCollapsed ? 'lg:justify-center lg:px-2 px-3' : 'justify-between px-3'
                         } py-2.5 min-h-[44px] rounded-xl text-xs font-medium transition-all duration-200 active:scale-[0.98] ${
                           isActive
-                            ? 'bg-[#1761A0] text-white shadow-[0_2px_10px_-2px_rgba(23,97,160,0.65)] font-bold'
+                            ? 'bg-[var(--pc-sidebar-active)] text-white shadow-[0_2px_10px_-2px_rgba(0,0,0,0.35)] font-bold'
                             : 'text-slate-300 hover:text-white hover:bg-white/10'
                         }`}
                       >

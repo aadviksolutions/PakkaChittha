@@ -13,6 +13,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import { MobileBottomNavigation } from './MobileBottomNavigation';
 import { CinematicIntro } from '../welcome/CinematicIntro';
 import { I18nProvider } from '@/i18n/context';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { InactivityLockProvider } from '../security/InactivityLockProvider';
 import { GlobalVoiceInputHelper } from '../voice/GlobalVoiceInputHelper';
 import { AskPakkuWidget } from '../pakku/AskPakkuWidget';
@@ -87,7 +88,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   const isLocked = !isSuperAdmin && !isFreeKhata && !isGharKharcha && isTrial && isExpired && pathname !== '/subscription';
 
   return (
-    <div className="min-h-screen bg-[#F3F6FA] print:bg-white flex flex-col overflow-x-hidden font-sans text-[#172B4D] selection:bg-[#EBF3FA]">
+    <div className="min-h-screen bg-[var(--pc-app-bg)] print:bg-white flex flex-col overflow-x-hidden font-sans text-[#172B4D] selection:bg-[#EBF3FA] transition-colors duration-300">
       <div className="print:hidden">
         <CinematicIntro />
       </div>
@@ -136,7 +137,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <I18nProvider>
-        <ActionModalProvider>
+        <ThemeProvider>
+          <ActionModalProvider>
           <ToastProvider>
             <InactivityLockProvider>
               <GlobalVoiceInputHelper />
@@ -153,7 +155,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </React.Suspense>
             </InactivityLockProvider>
           </ToastProvider>
-        </ActionModalProvider>
+          </ActionModalProvider>
+        </ThemeProvider>
       </I18nProvider>
     </AuthProvider>
   );

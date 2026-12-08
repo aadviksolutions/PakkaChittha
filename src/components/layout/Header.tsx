@@ -19,12 +19,15 @@ import {
   BookOpen,
   Store,
   Mic,
+  Palette,
+  Check,
 } from 'lucide-react';
 import { VoiceEntryModal } from '@/components/voice/VoiceEntryModal';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from '@/i18n/context';
 import { useEntitlements } from '@/hooks/useEntitlements';
 import { useModuleConfig } from '@/hooks/useModuleConfig';
+import { useAppTheme } from '@/context/ThemeContext';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
 
 interface HeaderProps {
@@ -71,6 +74,7 @@ export function Header({
   const { user, activeBusiness, logout } = useAuth();
   const { isFreeKhata, canAccessCommercial, isAllowed } = useEntitlements();
   const moduleConfig = useModuleConfig();
+  const { themeId, setTheme, themes } = useAppTheme();
 
   const getMonogram = () => {
     if (!user?.name) return 'U';
@@ -259,6 +263,42 @@ export function Header({
                 </div>
 
                 <div className="space-y-0.5">
+                  {/* USER THEME SELECTOR */}
+                  <div className="px-2 py-1.5 bg-slate-50 rounded-lg mb-1 space-y-1.5">
+                    <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1 px-1">
+                      <Palette className="w-3 h-3" />
+                      <span>{locale === 'hi' ? 'थीम चुनें (Theme)' : 'Theme'}</span>
+                    </span>
+                    <div className="flex items-center gap-1.5 px-1">
+                      {themes.map((th) => {
+                        const active = themeId === th.id;
+                        return (
+                          <button
+                            key={th.id}
+                            type="button"
+                            onClick={() => setTheme(th.id)}
+                            title={locale === 'hi' ? th.nameHi : th.name}
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer ${
+                              active
+                                ? 'ring-2 ring-offset-1 ring-slate-900 scale-105'
+                                : 'border-slate-200 hover:scale-105 opacity-85 hover:opacity-100'
+                            }`}
+                            style={{ backgroundColor: th.sidebarBg }}
+                          >
+                            {active ? (
+                              <Check className="w-3.5 h-3.5 text-white" />
+                            ) : (
+                              <span
+                                className="w-2.5 h-2.5 rounded-full"
+                                style={{ backgroundColor: th.sidebarActive }}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
                   {/* DEDICATED WORKSPACE MODE SWITCHER (AVAILABLE TO ALL USERS ON ANY PLAN) */}
                   <div className="px-2 py-1 bg-slate-50 rounded-lg mb-1 space-y-0.5">
                     <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-400 block px-1 py-0.5">

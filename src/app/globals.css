@@ -36,6 +36,11 @@
     --brand-teal: #173653;
     --brand-teal-subtle: #F1F5F9;
     --slate-muted: #64748B;
+    --pc-sidebar-bg: #071D35;
+    --pc-sidebar-border: #102A43;
+    --pc-sidebar-active: #1761A0;
+    --pc-app-bg: #F3F6FA;
+    --pc-header-accent: #173653;
     --font-indic-fallback: "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Telugu", 
                            "Noto Sans Tamil", "Noto Sans Gujarati", "Noto Sans Kannada", 
                            "Noto Sans Malayalam", "Noto Sans Oriya", "Noto Sans Gurmukhi", 
@@ -284,4 +289,45 @@
     margin: 10mm 11mm;
     size: A4 portrait;
   }
+}
+
+/* User-Selectable Workspace Themes */
+html[data-theme="navy"] {
+  --pc-sidebar-bg: #071D35;
+  --pc-sidebar-border: #102A43;
+  --pc-sidebar-active: #1761A0;
+  --pc-app-bg: #F3F6FA;
+  --pc-header-accent: #173653;
+}
+
+html[data-theme="emerald"] {
+  --pc-sidebar-bg: #062E24;
+  --pc-sidebar-border: #0C4234;
+  --pc-sidebar-active: #047857;
+  --pc-app-bg: #F3FAF7;
+  --pc-header-accent: #064E3B;
+}
+
+html[data-theme="indigo"] {
+  --pc-sidebar-bg: #1E1B4B;
+  --pc-sidebar-border: #312E81;
+  --pc-sidebar-active: #4338CA;
+  --pc-app-bg: #F5F6FC;
+  --pc-header-accent: #312E81;
+}
+
+html[data-theme="saffron"] {
+  --pc-sidebar-bg: #1F242D;
+  --pc-sidebar-border: #2D3442;
+  --pc-sidebar-active: #B45309;
+  --pc-app-bg: #FAF8F4;
+  --pc-header-accent: #92400E;
+}
+
+html[data-theme="ocean"] {
+  --pc-sidebar-bg: #0B2D39;
+  --pc-sidebar-border: #134252;
+  --pc-sidebar-active: #0F766E;
+  --pc-app-bg: #F2F8FA;
+  --pc-header-accent: #0F4C5C;
 }
