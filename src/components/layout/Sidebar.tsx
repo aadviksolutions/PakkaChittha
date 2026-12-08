@@ -328,20 +328,21 @@ export function Sidebar({
 
   return (
     <>
-      {/* Mobile Backdrop - clicking outside closes the side menu without blurring screen */}
-      {mobileOpen && (
-        <div
-          data-drawer-backdrop="true"
-          className="fixed inset-0 z-[55] bg-slate-900/50 lg:hidden transition-opacity cursor-pointer"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      )}
+      {/* Mobile Backdrop - smooth fade when opening/closing */}
+      <div
+        data-drawer-backdrop="true"
+        onClick={onCloseMobile}
+        aria-hidden="true"
+        className={`fixed inset-0 z-[55] bg-slate-900/50 backdrop-blur-[2px] lg:hidden transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          mobileOpen ? 'opacity-100 pointer-events-auto cursor-pointer' : 'opacity-0 pointer-events-none'
+        }`}
+      />
 
       {/* Sidebar Container (strictly above mobile backdrop z-[55] and bottom nav z-40) */}
       <aside
-        className={`print:hidden fixed top-0 bottom-0 left-0 z-[60] bg-[#071D35] border-r border-[#102A43] text-white flex flex-col transition-all duration-200 ease-in-out lg:translate-x-0 ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-          } ${isCollapsed ? 'lg:w-20' : 'lg:w-64 w-[85vw] max-w-[300px]'}`}
+        className={`print:hidden fixed top-0 bottom-0 left-0 z-[60] bg-[#071D35] border-r border-[#102A43] text-white flex flex-col overflow-hidden transition-[width,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${
+          mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+        } ${isCollapsed ? 'lg:w-20 shadow-[4px_0_24px_-8px_rgba(7,29,53,0.45)]' : 'lg:w-64 w-[85vw] max-w-[300px] shadow-[4px_0_20px_-10px_rgba(7,29,53,0.3)]'}`}
       >
         {/* Brand Header */}
         <div className={`h-16 flex items-center border-b border-[#102A43] bg-[#071D35] shrink-0 ${
@@ -476,29 +477,43 @@ export function Sidebar({
                         key={item.id}
                         href={item.href}
                         onClick={onCloseMobile}
-                        title={isCollapsed ? item.name : undefined}
-                        className={`group flex items-center ${isCollapsed ? 'justify-center p-2.5 min-h-[44px]' : 'justify-between px-3 py-2.5 min-h-[44px]'
-                          } rounded-xl text-xs font-medium transition-all ${isActive
-                            ? 'bg-[#1761A0] text-white shadow-xs font-bold'
+                        title={isCollapsed ? getTranslatedNavName(item) : undefined}
+                        className={`group flex items-center ${
+                          isCollapsed ? 'lg:justify-center lg:px-2 px-3' : 'justify-between px-3'
+                        } py-2.5 min-h-[44px] rounded-xl text-xs font-medium transition-all duration-200 active:scale-[0.98] ${
+                          isActive
+                            ? 'bg-[#1761A0] text-white shadow-[0_2px_10px_-2px_rgba(23,97,160,0.65)] font-bold'
                             : 'text-slate-300 hover:text-white hover:bg-white/10'
-                          }`}
+                        }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <Icon
-                            className={`w-4 h-4 shrink-0 transition-colors ${isActive
-                              ? 'text-white'
-                              : 'text-slate-400 group-hover:text-white'
-                              }`}
+                            className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                              isActive
+                                ? 'text-white'
+                                : 'text-slate-400 group-hover:text-white'
+                            }`}
                           />
-                          {!isCollapsed && <span className="truncate">{getTranslatedNavName(item)}</span>}
+                          <span
+                            className={`truncate whitespace-nowrap transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              isCollapsed
+                                ? 'lg:max-w-0 lg:opacity-0 lg:-translate-x-2 lg:overflow-hidden'
+                                : 'max-w-[175px] opacity-100 translate-x-0'
+                            }`}
+                          >
+                            {getTranslatedNavName(item)}
+                          </span>
                         </div>
 
-                        {!isCollapsed && item.badge && (
+                        {item.badge && (
                           <span
-                            className={`text-[10px] font-medium px-1.5 py-0.2 rounded transition-colors ${isActive
-                              ? 'bg-white/20 text-white'
-                              : 'bg-white/10 text-slate-300 border border-white/10'
-                              }`}
+                            className={`text-[10px] font-medium px-1.5 py-0.2 rounded transition-all duration-200 whitespace-nowrap ${
+                              isCollapsed ? 'lg:hidden' : ''
+                            } ${
+                              isActive
+                                ? 'bg-white/20 text-white'
+                                : 'bg-white/10 text-slate-300 border border-white/10'
+                            }`}
                           >
                             {item.badge}
                           </span>

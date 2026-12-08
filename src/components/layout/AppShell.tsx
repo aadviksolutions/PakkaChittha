@@ -101,7 +101,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
 
       {/* Main Content Area with dynamic left padding for sidebar */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ease-in-out print:pl-0 ${
+        className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:pl-0 ${
           desktopCollapsed ? 'lg:pl-20' : 'lg:pl-64'
         }`}
       >

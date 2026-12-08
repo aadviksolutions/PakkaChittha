@@ -127,9 +127,9 @@ export function Header({
           <button
             type="button"
             onClick={onToggleSidebarCollapse}
-            className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+            className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer shrink-0 ${
               isSidebarCollapsed
-                ? 'bg-[#173653] text-white border-[#173653] hover:bg-[#071D35]'
+                ? 'bg-[#173653] text-white border-[#173653] hover:bg-[#071D35] shadow-[0_0_14px_rgba(40,120,206,0.35)]'
                 : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
             }`}
             title={isSidebarCollapsed ? (locale === 'hi' ? 'मेनू खोलें' : 'Open Menu') : (locale === 'hi' ? 'मेनू छुपाएं' : 'Hide Menu')}
