@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: 'Explore all 15 core knowledge categories covering GST, Billing, Udhar Recovery, MSME, Banking, and Legal rights.',
 };
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export default async function CategoriesPage() {
   const categories = await getPublicCategories();

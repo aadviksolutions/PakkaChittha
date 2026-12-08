@@ -4,6 +4,8 @@ import { KnowledgeHeader } from '@/components/knowledge/KnowledgeHeader';
 import { KnowledgeFooter } from '@/components/knowledge/KnowledgeFooter';
 import { SITE_URL } from '@/lib/seo/constants';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: {
     template: '%s | PakkaChittha Knowledge Hub (ज्ञान केंद्र)',

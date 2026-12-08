@@ -27,7 +27,7 @@ import {
 } from '@/lib/services/knowledgeService';
 import { KnowledgeSearchBar } from '@/components/knowledge/KnowledgeSearchBar';
 
-export const revalidate = 180; // ISR 3 minutes
+export const dynamic = 'force-dynamic';
 
 export default async function KnowledgeHubHomePage() {
   const [categories, featuredQuestionsData, recentArticlesData] = await Promise.all([

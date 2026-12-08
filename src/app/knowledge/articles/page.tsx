@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: 'In-depth educational articles, compliance guides, and practical handbooks on Indian Taxation, Invoicing, Udhar Recovery, and MSME growth.',
 };
 
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
 
 export default async function ArticlesDirectoryPage({
   searchParams,

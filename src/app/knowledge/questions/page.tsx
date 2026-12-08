@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   description: 'Browse verified questions and answers regarding GST, Billing, Udhar recovery, MSME rules, Banking, and Business compliance in India.',
 };
 
-export const revalidate = 120;
+export const dynamic = 'force-dynamic';
 
 export default async function QuestionsDirectoryPage({
   searchParams,
