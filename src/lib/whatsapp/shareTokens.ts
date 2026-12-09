@@ -3,7 +3,39 @@ import crypto from 'crypto';
 // Secret key used for signing document tokens
 const SHARE_SECRET = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'lenden-secure-share-token-secret-key-32b';
 
-export type ShareResourceType = 'INVOICE' | 'RECEIPT' | 'STATEMENT';
+export type ShareResourceType = 'INVOICE' | 'RECEIPT' | 'STATEMENT' | 'QUOTATION';
+
+/**
+ * Generates a compact 10-char URL-safe HMAC signature for short public share links (/v/[id]?s=... and /q/[id]?s=...)
+ */
+export function generateShortShareSig(
+  resourceType: ShareResourceType,
+  resourceId: string,
+  businessId: string
+): string {
+  const hmac = crypto.createHmac('sha256', SHARE_SECRET);
+  hmac.update(`${resourceType}:${resourceId}:${businessId}`);
+  return hmac.digest('base64url').slice(0, 10);
+}
+
+/**
+ * Verifies the compact 10-char URL-safe HMAC signature using constant-time comparison
+ */
+export function verifyShortShareSig(
+  sig: string,
+  resourceType: ShareResourceType,
+  resourceId: string,
+  businessId: string
+): boolean {
+  if (!sig || sig.length < 8) return false;
+  const expected = generateShortShareSig(resourceType, resourceId, businessId);
+  if (sig.length !== expected.length) return false;
+  try {
+    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+  } catch {
+    return false;
+  }
+}
 
 export interface ShareTokenPayload {
   resourceType: ShareResourceType;

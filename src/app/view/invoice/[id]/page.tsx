@@ -1,7 +1,7 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db/prisma';
-import { verifyShareToken } from '@/lib/whatsapp/shareTokens';
+import { verifyShareToken, verifyShortShareSig } from '@/lib/whatsapp/shareTokens';
 import { amountToWordsIndian } from '@/lib/billing/numberToWords';
 import { generateUpiQrDataUrl } from '@/lib/billing/upiQr';
 import { AlertCircle, ShieldCheck, Smartphone } from 'lucide-react';
@@ -14,12 +14,12 @@ export default async function PublicInvoiceViewPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; s?: string }>;
 }) {
   const { id } = await params;
-  const { token } = await searchParams;
+  const { token, s } = await searchParams;
 
-  if (!token) {
+  if (!token && !s) {
     return (
       <div className="min-h-screen bg-[#fcfbf9] flex items-center justify-center p-4 font-sans">
         <div className="max-w-md w-full bg-white border border-slate-200 rounded-xl p-8 shadow-sm text-center space-y-3">
@@ -47,10 +47,13 @@ export default async function PublicInvoiceViewPage({
     notFound();
   }
 
-  // Cryptographically verify token signature, tenant ID, and expiration
-  const tokenResult = verifyShareToken(token, 'INVOICE', id, invoice.businessId);
+  // Cryptographically verify either short signature (?s=) or full token (?token=)
+  const isShortValid = s ? verifyShortShareSig(s, 'INVOICE', id, invoice.businessId) : false;
+  const tokenResult = token
+    ? verifyShareToken(token, 'INVOICE', id, invoice.businessId)
+    : { isValid: false, error: 'Invalid or missing share link.' };
 
-  if (!tokenResult.isValid) {
+  if (!isShortValid && !tokenResult.isValid) {
     return (
       <div className="min-h-screen bg-[#fcfbf9] flex items-center justify-center p-4 font-sans">
         <div className="max-w-md w-full bg-white border border-rose-200 rounded-xl p-8 shadow-sm text-center space-y-3">

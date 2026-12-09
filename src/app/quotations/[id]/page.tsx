@@ -156,11 +156,29 @@ export default function QuotationDetailPage() {
     }
   };
 
-  const handleWhatsAppShare = () => {
+  const handleWhatsAppShare = async () => {
     if (!quotation) return;
+    try {
+      const res = await fetch('/api/whatsapp/share-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'QUOTATION',
+          quotationId: quotation.id,
+          customPhone: quotation.customerMobile,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.clickToChatUrl) {
+        window.open(data.clickToChatUrl, '_blank');
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
     const phone = quotation.customerMobile.replace(/\D/g, '').slice(-10);
     const text = encodeURIComponent(
-      `Hello ${quotation.customerName},\n\nHere is your quotation *${quotation.quotationNumber}* from *${quotation.businessName}* for *₹${quotation.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}*.\n\nValidity: Until ${new Date(quotation.validUntil).toLocaleDateString('en-IN')}.\n\nPlease let us know if you would like to proceed with this order.\n\nThank you!`
+      `Hello ${quotation.customerName},\n\nHere is your quotation *${quotation.quotationNumber}* from *${quotation.businessName}* for *₹${quotation.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}*.\n\nValidity: Until ${new Date(quotation.validUntil).toLocaleDateString('en-IN')}.\n\nThank you!`
     );
     window.open(`https://wa.me/91${phone}?text=${text}`, '_blank');
   };

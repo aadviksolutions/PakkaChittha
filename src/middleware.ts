@@ -11,6 +11,8 @@ const PUBLIC_PATHS = [
   '/inventory-stock-software',
   '/ghar-kharcha-app',
   '/view',
+  '/v',
+  '/q',
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/register-khata',
@@ -51,6 +53,8 @@ const NOINDEX_PREFIXES = [
   '/accountant',
   '/platform-admin',
   '/view',
+  '/v',
+  '/q',
 ];
 
 export function middleware(request: NextRequest) {

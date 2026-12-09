@@ -40,7 +40,9 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
     pathname === '/select-mode' ||
     pathname === '/welcome' ||
     pathname.endsWith('/print') ||
-    pathname.startsWith('/view/invoice/');
+    pathname.startsWith('/view/invoice/') ||
+    pathname.startsWith('/v/') ||
+    pathname.startsWith('/q/');
 
   const isKnowledgeHub = pathname.startsWith('/knowledge');
   const isPlatformAdmin = pathname.startsWith('/platform-admin');

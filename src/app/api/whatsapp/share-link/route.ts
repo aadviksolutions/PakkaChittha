@@ -8,7 +8,7 @@ import {
   buildStatementMessage,
   sanitizePhoneNumber,
 } from '@/lib/whatsapp/formatters';
-import { generateShareToken } from '@/lib/whatsapp/shareTokens';
+import { generateShareToken, generateShortShareSig } from '@/lib/whatsapp/shareTokens';
 import { logManualWhatsAppShare } from '@/lib/services/whatsappService';
 
 export async function POST(req: NextRequest) {
@@ -17,10 +17,11 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
 
     const {
-      type, // 'INVOICE' | 'RECEIPT' | 'STATEMENT'
+      type, // 'INVOICE' | 'RECEIPT' | 'STATEMENT' | 'QUOTATION'
       invoiceId,
       paymentId,
       customerId,
+      quotationId,
       customPhone,
       logShare = true,
     } = body;
@@ -41,8 +42,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Invoice not found' }, { status: 404 });
       }
 
-      const token = generateShareToken('INVOICE', invoice.id, business.id, 336); // 14 days
-      const docUrl = `${origin}/view/invoice/${invoice.id}?token=${token}`;
+      const sig = generateShortShareSig('INVOICE', invoice.id, business.id);
+      const docUrl = `${origin}/v/${invoice.id}?s=${sig}`;
 
       const phoneToUse = customPhone || invoice.customerMobile;
       const sanitized = sanitizePhoneNumber(phoneToUse);
@@ -87,7 +88,6 @@ export async function POST(req: NextRequest) {
         mobileAppUrl,
         webUrl,
         documentUrl: docUrl,
-        token,
       });
     }
 
@@ -105,8 +105,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ success: false, error: 'Payment not found' }, { status: 404 });
       }
 
-      const token = generateShareToken('INVOICE', payment.invoice.id, business.id, 336);
-      const docUrl = `${origin}/view/invoice/${payment.invoice.id}?token=${token}`;
+      const sig = generateShortShareSig('INVOICE', payment.invoice.id, business.id);
+      const docUrl = `${origin}/v/${payment.invoice.id}?s=${sig}`;
 
       const phoneToUse = customPhone || payment.customer.mobile;
       const sanitized = sanitizePhoneNumber(phoneToUse);
@@ -144,7 +144,38 @@ export async function POST(req: NextRequest) {
         message,
         clickToChatUrl,
         documentUrl: docUrl,
-        token,
+      });
+    }
+
+    if (type === 'QUOTATION') {
+      if (!quotationId) {
+        return NextResponse.json({ success: false, error: 'quotationId is required' }, { status: 400 });
+      }
+
+      const quotation = await prisma.quotation.findFirst({
+        where: { id: quotationId, businessId: business.id },
+      });
+
+      if (!quotation) {
+        return NextResponse.json({ success: false, error: 'Quotation not found' }, { status: 404 });
+      }
+
+      const sig = generateShortShareSig('QUOTATION', quotation.id, business.id);
+      const docUrl = `${origin}/q/${quotation.id}?s=${sig}`;
+      const phoneToUse = customPhone || quotation.customerMobile;
+      const sanitized = sanitizePhoneNumber(phoneToUse);
+
+      const message = `Hello ${quotation.customerName},\n\nHere is your quotation *${quotation.quotationNumber}* from *${business.name}* for *₹${quotation.total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}*.\n\nValidity: Until ${new Date(quotation.validUntil).toLocaleDateString('en-IN')}.\n\nView / Download PDF (no login required):\n${docUrl}\n\nThank you!`;
+      const clickToChatUrl = buildWhatsAppClickToChatUrl(phoneToUse, message);
+
+      return NextResponse.json({
+        success: true,
+        type: 'QUOTATION',
+        recipientPhone: phoneToUse,
+        sanitizedPhone: sanitized,
+        message,
+        clickToChatUrl,
+        documentUrl: docUrl,
       });
     }
 
