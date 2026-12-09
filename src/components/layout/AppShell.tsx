@@ -44,6 +44,28 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
 
   const isKnowledgeHub = pathname.startsWith('/knowledge');
   const isPlatformAdmin = pathname.startsWith('/platform-admin');
+  const isSuperAdmin = user?.platformRole === 'SUPER_ADMIN';
+
+  const hasValidPhone = Boolean(user?.phone && user.phone.replace(/\D/g, '').length >= 10);
+  const hasBusinessDetails =
+    !activeBusiness || (Boolean(activeBusiness.name?.trim()) && Boolean(activeBusiness.tradeType?.trim()));
+
+  const needsProfileCompletion =
+    !isKnowledgeHub &&
+    !isPlatformAdmin &&
+    !isPublicMarketingPage &&
+    !isAuthPage &&
+    !authLoading &&
+    Boolean(user) &&
+    !user?.email?.startsWith('demo@') &&
+    !isSuperAdmin &&
+    (!hasValidPhone || !hasBusinessDetails);
+
+  React.useEffect(() => {
+    if (needsProfileCompletion && typeof window !== 'undefined') {
+      window.location.replace('/complete-profile');
+    }
+  }, [needsProfileCompletion]);
 
   if (isKnowledgeHub) {
     return (
@@ -81,25 +103,11 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
 
   // Account lock calculation: when trial has expired and user has no active paid subscription
   const sub = activeBusiness?.subscription;
-  const isSuperAdmin = user?.platformRole === 'SUPER_ADMIN';
   const isFreeKhata = sub?.plan === 'FREE_KHATA';
   const isTrial = Boolean(sub?.isTrial || sub?.status === 'TRIALING' || sub?.plan === 'FREE_TRIAL');
   const isExpired = Boolean(sub?.isExpired || sub?.status === 'EXPIRED' || sub?.status === 'SUSPENDED');
   const isGharKharcha = pathname.startsWith('/ghar-kharcha');
   const isLocked = !isSuperAdmin && !isFreeKhata && !isGharKharcha && isTrial && isExpired && pathname !== '/subscription';
-  const needsProfileCompletion =
-    !authLoading &&
-    Boolean(user) &&
-    !user?.email?.startsWith('demo@') &&
-    !isSuperAdmin &&
-    !user?.phone &&
-    !pathname.startsWith('/complete-profile');
-
-  React.useEffect(() => {
-    if (needsProfileCompletion && typeof window !== 'undefined') {
-      window.location.href = '/complete-profile';
-    }
-  }, [needsProfileCompletion]);
 
   return (
     <div className="min-h-screen bg-[var(--pc-app-bg)] print:bg-white flex flex-col overflow-x-hidden font-sans text-[#172B4D] selection:bg-[#EBF3FA] transition-colors duration-300">

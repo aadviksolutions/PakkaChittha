@@ -37,6 +37,7 @@ export interface GoogleAuthResult {
     id: string;
     name: string;
     email: string;
+    phone?: string | null;
     platformRole: PlatformRole;
     avatarUrl?: string | null;
   };
@@ -501,6 +502,7 @@ export async function authenticateGoogleUser(
         id: existingUser.id,
         name: existingUser.name,
         email: existingUser.email,
+        phone: existingUser.phone,
         platformRole: existingUser.platformRole,
         avatarUrl: existingUser.avatarUrl || profile.picture || null,
       },
@@ -561,6 +563,7 @@ export async function authenticateGoogleUser(
         id: user.id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         platformRole: user.platformRole,
         avatarUrl: user.avatarUrl,
       },
@@ -632,6 +635,7 @@ export async function authenticateGoogleUser(
         id: result.user.id,
         name: result.user.name,
         email: result.user.email,
+        phone: result.user.phone,
         platformRole: result.user.platformRole,
         avatarUrl: result.user.avatarUrl,
       },
@@ -711,6 +715,7 @@ export async function authenticateGoogleUser(
         id: result.user.id,
         name: result.user.name,
         email: result.user.email,
+        phone: result.user.phone,
         platformRole: result.user.platformRole,
         avatarUrl: result.user.avatarUrl,
       },

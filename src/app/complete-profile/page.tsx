@@ -25,6 +25,13 @@ export default function CompleteProfilePage() {
 
   useEffect(() => {
     if (!authLoading && user) {
+      const hasValidPhone = Boolean(user.phone && user.phone.replace(/\D/g, '').length >= 10);
+      const hasBizDetails =
+        !activeBusiness || (Boolean(activeBusiness.name?.trim()) && Boolean(activeBusiness.tradeType?.trim()));
+      if (hasValidPhone && hasBizDetails) {
+        window.location.replace('/');
+        return;
+      }
       setName(user.name || '');
       setPhone(user.phone || '');
       if (activeBusiness) {
