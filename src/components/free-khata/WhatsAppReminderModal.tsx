@@ -10,7 +10,7 @@ import {
   ExternalLink,
   Info,
 } from 'lucide-react';
-import { formatCurrency, formatDate, cleanPhone } from '@/lib/services/khataService';
+import { formatCurrency, formatDate, cleanPhone } from '@/lib/utils/khataFormatters';
 
 export interface WhatsAppReminderTarget {
   transactionId?: string;

@@ -42,7 +42,7 @@ import { RepaymentModal, RepaymentTransactionTarget } from '@/components/free-kh
 import { WhatsAppReminderModal, WhatsAppReminderTarget } from '@/components/free-khata/WhatsAppReminderModal';
 import { ContactEditModal, EditableKhataContact } from '@/components/free-khata/ContactEditModal';
 import { AddContactModal } from '@/components/free-khata/AddContactModal';
-import { formatCurrency, formatDate } from '@/lib/services/khataService';
+import { formatCurrency, formatDate } from '@/lib/utils/khataFormatters';
 import { useTranslation } from '@/i18n/context';
 import { LanguageSelector } from '@/components/shared/LanguageSelector';
 import { PaymentMethod } from '@prisma/client';

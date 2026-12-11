@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { WhatsAppReminderModal, WhatsAppReminderTarget } from '@/components/free-khata/WhatsAppReminderModal';
 import { ContactEditModal, EditableKhataContact } from '@/components/free-khata/ContactEditModal';
-import { formatDate } from '@/lib/services/khataService';
+import { formatDate } from '@/lib/utils/khataFormatters';
 import { useTranslation } from '@/i18n/context';
 
 interface ContactItem {

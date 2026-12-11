@@ -41,7 +41,7 @@ import {
 } from '@/components/free-khata/RepaymentModal';
 import { WhatsAppReminderModal, WhatsAppReminderTarget } from '@/components/free-khata/WhatsAppReminderModal';
 import { ContactEditModal } from '@/components/free-khata/ContactEditModal';
-import { formatCurrency, formatDate } from '@/lib/services/khataService';
+import { formatCurrency, formatDate } from '@/lib/utils/khataFormatters';
 import { PaymentMethod } from '@prisma/client';
 
 interface ActivityLedgerItem {
