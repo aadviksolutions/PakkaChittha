@@ -1590,7 +1590,8 @@ function LoginForm() {
                     In Google Cloud Console &rarr; Credentials &rarr; OAuth 2.0 Client IDs, add:
                   </p>
                   <div className="mt-1.5 p-2 bg-slate-100 rounded-lg font-mono text-[10px] text-slate-800 break-all space-y-1">
-                    <div>https://lenden-pi.vercel.app/api/auth/callback/google</div>
+                    <div>https://www.pakkachittha.com/api/auth/callback/google</div>
+                    <div>https://pakkachittha.com/api/auth/callback/google</div>
                     <div>http://localhost:3000/api/auth/callback/google</div>
                   </div>
                 </div>
@@ -1598,7 +1599,8 @@ function LoginForm() {
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                   <p className="font-bold text-slate-800 text-[11px]">3. Authorized JavaScript Origins</p>
                   <div className="mt-1.5 p-2 bg-slate-100 rounded-lg font-mono text-[10px] text-slate-800 break-all space-y-1">
-                    <div>https://lenden-pi.vercel.app</div>
+                    <div>https://www.pakkachittha.com</div>
+                    <div>https://pakkachittha.com</div>
                     <div>http://localhost:3000</div>
                   </div>
                 </div>

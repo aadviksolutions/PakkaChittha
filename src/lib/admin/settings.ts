@@ -31,7 +31,7 @@ export const DEFAULT_PLATFORM_CONFIG: PlatformConfig = {
   whatsappGatewayStatus: 'READY',
   googleClientIdStatus: 'CHECKING',
   googleClientSecretStatus: 'CHECKING',
-  googleRedirectUri: 'https://lenden-pi.vercel.app/api/auth/callback/google',
+  googleRedirectUri: 'https://www.pakkachittha.com/api/auth/callback/google',
 };
 
 /**
@@ -83,7 +83,9 @@ export async function getPlatformSettings(): Promise<PlatformConfig> {
       ? 'CONFIGURED (DB)'
       : 'NOT_CONFIGURED';
 
-    config.googleRedirectUri = 'https://lenden-pi.vercel.app/api/auth/callback/google';
+    config.googleRedirectUri =
+      process.env.GOOGLE_REDIRECT_URI?.trim() ||
+      'https://www.pakkachittha.com/api/auth/callback/google';
 
     return config as PlatformConfig;
   } catch (error) {
